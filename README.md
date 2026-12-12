@@ -28,7 +28,15 @@ fires the recoil and the rumble.
   4:3 for MAME, off-screen as a button for Supermodel. Nothing is saved in the gun.
 - It passes on the game's own recoil signal where there is one (MAME's outputs, the namco22 ports). Until that signal
   comes, and in every other game, the gun kicks on each trigger pull as usual.
+- It puts CRT-Royale over games from the CRT era, always flat, because a curved picture would put every shot off.
+  **Menu > CRT filter** turns it off. Wii games go without.
 - In games that take coins only from the keyboard, B presses that key, only while the game is in front.
+
+## A controller beside the gun
+
+Guns often have no D-pad or Start button, and some games ask a yes/no question or need a direction. An Xbox-type
+controller works next to the guns in every emulator: D-pad, A, B, Start and Select (Back). Switch it on before starting
+the game.
 
 Close the GUN4IR GUI first: only one program can use the gun's serial port.
 
@@ -67,4 +75,6 @@ title: `Time Crisis (USA).chd` in `ROMs\psx` is enough.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The emulators and ports keep their own licences.
+MIT, see [LICENSE](LICENSE). The emulators and ports keep their own licences, and so do
+[ReShade](https://reshade.me) (BSD) and its [CRT-Royale](https://github.com/akgunter/crt-royale-reshade) (GPL-2), which go in
+`Emulators\ReShade` and are not part of this source.

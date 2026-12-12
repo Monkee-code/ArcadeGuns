@@ -77,7 +77,9 @@
     "{rom}",
     "-rompath",
     "{romdirs}",
-    "-skip_gameinfo"
+    "-skip_gameinfo",
+    "-video",
+    "opengl"
    ],
    "setup": "mame",
    "gun": {
@@ -91,7 +93,11 @@
     "windows"
    ],
    "url": "https://www.mamedev.org/",
-   "_about": "Guns by raw input, numbered in ctrlr/ArcadeGuns.cfg at each start. MAME spreads the gun's whole range over the game's 4:3 picture, so a GUN4IR gun goes to 4:3 mode (M3.1) while it runs."
+   "_about": "Guns by raw input, numbered in ctrlr/ArcadeGuns.cfg at each start. MAME spreads the gun's whole range over the game's 4:3 picture, so a GUN4IR gun goes to 4:3 mode (M3.1) while it runs.",
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 240
+   }
   },
   "supermodel": {
    "name": "Supermodel",
@@ -116,7 +122,11 @@
     "-outputs=win"
    ],
    "url": "https://github.com/trzy/Supermodel",
-   "_about": "Reloads on the right button, so a GUN4IR gun sends its off-screen shot as that button (M1.2)."
+   "_about": "Reloads on the right button, so a GUN4IR gun sends its off-screen shot as that button (M1.2).",
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 384
+   }
   },
   "flycast": {
    "name": "Flycast",
@@ -133,7 +143,11 @@
     "B": "A"
    },
    "url": "https://github.com/flyinghead/flycast",
-   "_about": "Its arcade games take coins from the keyboard only (the A key), so the gun's B button presses that too."
+   "_about": "Its arcade games take coins from the keyboard only (the A key), so the gun's B button presses that too.",
+   "crt": {
+    "dll": "dxgi.dll",
+    "lines": 480
+   }
   },
   "flycast-dc": {
    "name": "Flycast (Dreamcast)",
@@ -151,7 +165,11 @@
     "{rom_file}"
    ],
    "setup": "flycast",
-   "url": "https://github.com/flyinghead/flycast"
+   "url": "https://github.com/flyinghead/flycast",
+   "crt": {
+    "dll": "dxgi.dll",
+    "lines": 480
+   }
   },
   "duckstation": {
    "name": "DuckStation",
@@ -172,7 +190,11 @@
     "{rom_file}"
    ],
    "setup": "duckstation",
-   "url": "https://github.com/stenzek/duckstation"
+   "url": "https://github.com/stenzek/duckstation",
+   "crt": {
+    "dll": "dxgi.dll",
+    "lines": 240
+   }
   },
   "pcsx2": {
    "name": "PCSX2",
@@ -183,7 +205,8 @@
    "rom_exts": [
     ".chd",
     ".iso",
-    ".cso"
+    ".cso",
+    ".bin"
    ],
    "args": [
     "-batch",
@@ -192,7 +215,11 @@
     "{rom_file}"
    ],
    "setup": "pcsx2",
-   "url": "https://github.com/PCSX2/pcsx2"
+   "url": "https://github.com/PCSX2/pcsx2",
+   "crt": {
+    "dll": "dxgi.dll",
+    "lines": 448
+   }
   },
   "dolphin": {
    "name": "Dolphin",
@@ -243,6 +270,9 @@
      "beetle_saturn_virtuagun_crosshair": "Off"
     }
    },
+   "crt": {
+    "lines": 240
+   },
    "url": "https://www.retroarch.com/"
   },
   "ra-nes": {
@@ -272,6 +302,9 @@
      "nestopia_show_crosshair": "disabled"
     }
    },
+   "crt": {
+    "lines": 240
+   },
    "url": "https://www.retroarch.com/"
   },
   "ra-snes": {
@@ -299,8 +332,11 @@
     ],
     "core_options": {
      "snes9x_lightgun_mode": "Lightgun",
-     "snes9x_superscope_crosshair": "disabled"
+     "snes9x_superscope_crosshair": "0"
     }
+   },
+   "crt": {
+    "lines": 240
    },
    "url": "https://www.retroarch.com/"
   },
@@ -330,6 +366,9 @@
      "genesis_plus_gx_gun_input": "lightgun",
      "genesis_plus_gx_gun_cursor": "disabled"
     }
+   },
+   "crt": {
+    "lines": 240
    },
    "url": "https://www.retroarch.com/"
   },
@@ -361,6 +400,9 @@
      "genesis_plus_gx_gun_input": "lightgun",
      "genesis_plus_gx_gun_cursor": "disabled"
     }
+   },
+   "crt": {
+    "lines": 240
    },
    "url": "https://www.retroarch.com/"
   },
@@ -394,6 +436,9 @@
      "genesis_plus_gx_gun_cursor": "disabled"
     }
    },
+   "crt": {
+    "lines": 240
+   },
    "url": "https://www.retroarch.com/"
   },
   "ra-segacd": {
@@ -424,6 +469,9 @@
      "genesis_plus_gx_gun_cursor": "disabled"
     }
    },
+   "crt": {
+    "lines": 240
+   },
    "url": "https://www.retroarch.com/"
   }
  },
@@ -441,6 +489,10 @@
    "url": "https://github.com/spacestate1/namco22-decompile",
    "source": "namco22",
    "players": 1,
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 480
+   },
    "roms": [
     {
      "file": "roms/timecris.zip",
@@ -460,7 +512,6 @@
      "names": [
       "Time Crisis"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1,
      "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start"
@@ -480,6 +531,10 @@
    "url": "https://github.com/spacestate1/namco22-decompile",
    "source": "namco22",
    "players": 1,
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 480
+   },
    "roms": [
     {
      "file": "roms/timecrs2.zip",
@@ -506,7 +561,6 @@
       "Time Crisis II",
       "Time Crisis 2"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
      "players": 1
@@ -526,6 +580,10 @@
    "url": "https://github.com/spacestate1/namco22-decompile",
    "source": "namco22",
    "players": 1,
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 480
+   },
    "roms": [
     {
      "file": "roms/crszone.zip",
@@ -551,7 +609,6 @@
      "names": [
       "Time Crisis: Crisis Zone"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
      "players": 1
@@ -575,7 +632,6 @@
      "names": [
       "The House of the Dead"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
@@ -599,7 +655,6 @@
      "names": [
       "The House of the Dead 2"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen. B: start"
     }
@@ -633,7 +688,6 @@
      "names": [
       "Virtua Cop"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
@@ -657,7 +711,6 @@
      "names": [
       "Virtua Cop 2"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     },
@@ -668,7 +721,6 @@
      "names": [
       "Virtua Cop 2"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen. B: start"
     }
@@ -684,7 +736,10 @@
    "rom": "lostwsga",
    "recoil": "trigger",
    "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 384
+   }
   },
   {
    "id": "ptblank",
@@ -703,7 +758,6 @@
      "names": [
       "Point Blank"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
@@ -726,11 +780,13 @@
      "names": [
       "Point Blank 2"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 480
+   }
   },
   {
    "id": "ptblank3",
@@ -749,11 +805,13 @@
      "names": [
       "Point Blank 3"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 480
+   }
   },
   {
    "id": "ghlpanic",
@@ -772,11 +830,13 @@
      "names": [
       "Ghoul Panic"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 480
+   }
   },
   {
    "id": "area51",
@@ -793,7 +853,6 @@
      "what": "the game's hard disk or disc image"
     }
    ],
-   "untested": true,
    "versions": [
     {
      "id": "ps1",
@@ -802,7 +861,6 @@
      "names": [
       "Area 51"
      ],
-     "untested": true,
      "recoil": "trigger",
      "setup": {
       "gun": "Justifier"
@@ -815,7 +873,6 @@
      "names": [
       "Area 51"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
@@ -837,7 +894,6 @@
      "what": "the game's hard disk or disc image"
     }
    ],
-   "untested": true,
    "versions": [
     {
      "id": "ps1",
@@ -846,7 +902,6 @@
      "names": [
       "Maximum Force"
      ],
-     "untested": true,
      "recoil": "trigger",
      "setup": {
       "gun": "Justifier"
@@ -859,7 +914,6 @@
      "names": [
       "Maximum Force"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
@@ -881,8 +935,10 @@
      "what": "the game's hard disk or disc image"
     }
    ],
-   "untested": true,
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 480
+   }
   },
   {
    "id": "cryptklr",
@@ -899,7 +955,6 @@
      "what": "the game's hard disk or disc image"
     }
    ],
-   "untested": true,
    "versions": [
     {
      "id": "ps1",
@@ -908,7 +963,6 @@
      "names": [
       "Crypt Killer"
      ],
-     "untested": true,
      "recoil": "trigger",
      "setup": {
       "gun": "Justifier"
@@ -921,12 +975,14 @@
      "names": [
       "Crypt Killer"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
    ],
-   "version_label": "Arcade"
+   "version_label": "Arcade",
+   "crt": {
+    "lines": 480
+   }
   },
   {
    "id": "lethalen",
@@ -946,7 +1002,6 @@
       "Lethal Enforcers I & II",
       "Lethal Enforcers I and II"
      ],
-     "untested": true,
      "recoil": "trigger",
      "setup": {
       "gun": "Justifier"
@@ -959,7 +1014,6 @@
      "names": [
       "Lethal Enforcers"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
@@ -983,7 +1037,6 @@
       "Lethal Enforcers II - Gun Fighters",
       "Lethal Enforcers II"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
@@ -1019,7 +1072,6 @@
       "T2 - The Arcade Game",
       "T2 The Arcade Game"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
@@ -1093,7 +1145,6 @@
    "names": [
     "Confidential Mission"
    ],
-   "untested": true,
    "recoil": "trigger",
    "controls": "Reload: shoot off-screen. B: start",
    "versions": [
@@ -1103,7 +1154,6 @@
      "emulator": "flycast",
      "rom": "confmiss",
      "recoil": "trigger",
-     "untested": true,
      "roms": [
       {
        "file": "../../ROMs/naomi/gds-0001.chd|../../ROMs/naomi/confmiss/gds-0001.chd",
@@ -1129,7 +1179,6 @@
      "names": [
       "Vampire Night"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1
     }
@@ -1146,7 +1195,6 @@
    "names": [
     "Ghost Squad"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1168,7 +1216,6 @@
      "names": [
       "Laser Ghost"
      ],
-     "untested": true,
      "recoil": "trigger"
     }
    ],
@@ -1193,7 +1240,6 @@
      "names": [
       "Duck Hunt"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1
     }
@@ -1218,7 +1264,6 @@
      "names": [
       "Hogan's Alley"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1
     }
@@ -1243,7 +1288,6 @@
      "names": [
       "Gumshoe"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1
     }
@@ -1268,7 +1312,6 @@
      "names": [
       "Wild Gunman"
      ],
-     "untested": true,
      "recoil": "trigger",
      "players": 1
     }
@@ -1283,7 +1326,6 @@
    "names": [
     "Time Crisis - Project Titan"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1295,7 +1337,6 @@
    "names": [
     "Elemental Gearbolt"
    ],
-   "untested": true,
    "recoil": "trigger",
    "setup": {
     "gun": "Justifier"
@@ -1310,7 +1351,6 @@
    "names": [
     "Die Hard Trilogy"
    ],
-   "untested": true,
    "recoil": "trigger",
    "versions": [
     {
@@ -1320,7 +1360,6 @@
      "names": [
       "Die Hard Trilogy"
      ],
-     "untested": true,
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
     }
@@ -1338,7 +1377,6 @@
    "names": [
     "Scud - The Disposable Assassin"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1350,7 +1388,6 @@
    "names": [
     "Mighty Hits"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1362,7 +1399,6 @@
    "names": [
     "Death Crimson"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1375,7 +1411,6 @@
     "Death Crimson 2",
     "Death Crimson 2 - Meranito no Saidan"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1387,7 +1422,6 @@
    "names": [
     "Death Crimson OX"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1399,7 +1433,6 @@
    "names": [
     "Time Crisis 3"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1412,7 +1445,6 @@
    "names": [
     "Resident Evil - Dead Aim"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1440,7 +1472,6 @@
     "Police 247",
     "Police 911"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1479,7 +1510,6 @@
    "names": [
     "To the Earth"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1493,7 +1523,6 @@
     "Gotcha! - The Sport!",
     "Gotcha! The Sport!"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1506,7 +1535,6 @@
    "names": [
     "Battle Clash"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1519,7 +1547,6 @@
    "names": [
     "Metal Combat - Falcon's Revenge"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1532,7 +1559,6 @@
    "names": [
     "Yoshi's Safari"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1545,7 +1571,6 @@
    "names": [
     "Super Scope 6"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1558,7 +1583,6 @@
    "names": [
     "Tin Star"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1573,7 +1597,6 @@
     "Hang-On & Safari Hunt",
     "Safari Hunt"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1586,7 +1609,6 @@
    "names": [
     "Marksman Shooting & Trap Shooting"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1599,7 +1621,6 @@
    "names": [
     "Gangster Town"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1612,7 +1633,6 @@
    "names": [
     "Shooting Gallery"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1626,7 +1646,6 @@
     "Menacer 6-Game Cartridge",
     "Menacer 6 Game Cartridge"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1639,7 +1658,6 @@
    "names": [
     "Who Shot Johnny Rock"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1651,7 +1669,6 @@
    "names": [
     "Mad Dog McCree"
    ],
-   "untested": true,
    "recoil": "trigger"
   },
   {
@@ -1663,7 +1680,6 @@
    "names": [
     "The House of the Dead - Overkill"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1676,7 +1692,6 @@
    "names": [
     "The House of the Dead 2 & 3 Return"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1689,7 +1704,6 @@
    "names": [
     "Resident Evil - The Umbrella Chronicles"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1702,7 +1716,6 @@
    "names": [
     "Resident Evil - The Darkside Chronicles"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1715,7 +1728,6 @@
    "names": [
     "Dead Space - Extraction"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1729,7 +1741,6 @@
     "Gunblade NY & LA Machineguns",
     "Gunblade NY and L.A. Machineguns - Arcade Hits Pack"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1742,7 +1753,6 @@
    "names": [
     "Link's Crossbow Training"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   },
@@ -1755,7 +1765,6 @@
    "names": [
     "Wild West Guns"
    ],
-   "untested": true,
    "recoil": "trigger",
    "players": 1
   }

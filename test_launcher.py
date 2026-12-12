@@ -17,6 +17,7 @@ from dataclasses import fields, replace
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 import artwork  # noqa: E402
+import crt  # noqa: E402
 import emusetup  # noqa: E402
 import gunlink  # noqa: E402
 import guns  # noqa: E402
@@ -252,6 +253,9 @@ class EmulatorSetupTests(unittest.TestCase):
         emusetup.set_ini(f, "Third", {"Y": 1})
         self.assertEqual(f.read_text("utf-8"),
                          "; mine\n[ Global ]\nX = 5\nKeep = 2\nNew = a\n[Other]\nX = 9\n\n[Third]\nY = 1\n")
+        emusetup.set_ini(f, "Third", {"Y": ["a", "b"]})
+        emusetup.set_ini(f, "Third", {"Y": ["a", "b"]})
+        self.assertTrue(f.read_text("utf-8").endswith("[Third]\nY = a\nY = b\n"))
 
     def test_mame(self):
         args = self.run_setup("mame")
@@ -304,18 +308,66 @@ class EmulatorSetupTests(unittest.TestCase):
         self.assertEqual(v["Pad1", "Type"], "GunCon")
         self.run_setup("duckstation", players=[P1], gun="Justifier")
         v = self.ini("settings.ini")
-        self.assertEqual((v["Pad1", "Type"], v["Pad2", "Type"]), ("Justifier", "None"))
+        self.assertEqual((v["Pad1", "Type"], v["Pad2", "Type"]), ("Justifier", "AnalogController"))
+        self.assertEqual((v["Pad2", "Cross"], v["Pad2", "Up"]), ("SDL-0/A", "SDL-0/DPadUp"))
 
     def test_pcsx2_and_dolphin(self):
         self.run_setup("pcsx2", usb=2)
         v = self.ini("inis/PCSX2.ini")
         self.assertEqual((v["USB2", "Type"], v["USB1", "Type"]), ("guncon2", "None"))
+        self.assertEqual((v["USB2", "guncon2_Start"], v["USB2", "guncon2_Up"]), ("Pointer-0/MiddleButton", "SDL-0/DPadUp"))
+        self.assertEqual((v["Pad1", "Type"], v["Pad1", "Cross"]), ("DualShock2", "SDL-0/FaceSouth"))
+        card = self.d / "memcards" / "ArcadeGuns.ps2" / "_pcsx2_superblock"
+        self.assertTrue(card.read_bytes().startswith(b"Sony PS2 Memory Card Format 1.2.0.0"))
+        self.assertEqual(card.stat().st_size, 0x2000)
+        card.write_bytes(b"yours")
+        self.run_setup("pcsx2")
+        self.assertEqual(card.read_bytes(), b"yours")
         self.run_setup("dolphin")
         self.assertEqual(self.ini("User/Config/WiimoteNew.ini")["Wiimote1", "Buttons/B"], "`Click 0`")
 
     def test_every_emulator_in_the_config_has_its_setup(self):
         for i, e in gl.load_config().emulators.items():
             self.assertIn(e["setup"], emusetup.SETUPS, i)
+
+
+class CrtTests(unittest.TestCase):
+    def setUp(self):
+        self.exe, self.rs = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        (self.rs / "ReShade64.dll").write_bytes(b"x crosire x")
+        self.opts = {"dll": "opengl32.dll", "lines": 240}
+
+    def test_on_then_off(self):
+        self.assertTrue(crt.apply(self.exe, self.rs, self.opts, True, 1440))
+        self.assertTrue((self.exe / "opengl32.dll").is_file())
+        preset = (self.exe / crt.PRESET).read_text()
+        self.assertIn("scanline_thickness=6\n", preset)
+        self.assertIn("geom_mode_runtime=0\n", preset)  # flat, or the shots miss
+        self.assertFalse(crt.apply(self.exe, self.rs, self.opts, False, 1440))
+        self.assertFalse((self.exe / "opengl32.dll").exists())
+
+    def test_not_for_every_game(self):
+        self.assertFalse(crt.apply(self.exe, self.rs, {**self.opts, "lines": 0}, True, 1440))
+        self.assertFalse(crt.apply(self.exe, self.rs, None, True, 1440))
+        self.assertEqual(list(self.exe.iterdir()), [])
+
+    def test_someone_elses_dll_is_left_alone(self):
+        (self.exe / "opengl32.dll").write_bytes(b"mesa")
+        self.assertFalse(crt.apply(self.exe, self.rs, self.opts, True, 1440))
+        self.assertFalse(crt.apply(self.exe, self.rs, self.opts, False, 1440))
+        self.assertEqual((self.exe / "opengl32.dll").read_bytes(), b"mesa")
+
+    def test_lines_fit_the_screen(self):
+        self.assertEqual([crt.thickness(h, n) for h, n in ((1080, 240), (1440, 480), (2160, 240), (720, 480))],
+                         [4, 3, 9, 2])
+
+    def test_only_games_of_the_crt_era(self):
+        cfg = gl.load_config()
+        for g in cfg.games:
+            for vid, _, e in gl.game_versions(g, cfg.emulators):
+                if e.emulator or e.exe:
+                    self.assertEqual(bool(gl.crt_of(e, cfg.emulators).get("lines")), e.emulator != "dolphin",
+                                     f"{g.id} {vid}")
 
 
 class GunSetupTests(unittest.TestCase):
@@ -496,20 +548,22 @@ class RunningTests(unittest.TestCase):
 class VersionTests(unittest.TestCase):
     """Each way to play a game says its own; nothing carries over from the entry it belongs to."""
 
-    OWN = dict(names=["X"], untested=True, setup={"gun": "Justifier"}, keys={"B": "5"}, extra_args=["-x"], note="n",
+    OWN = dict(names=["X"], untested=True, setup={"gun": "Justifier"}, keys={"B": "5"}, crt={"lines": 1}, extra_args=["-x"], note="n",
                recoil="signal", feedback={"kind": "network"}, gun={"aspect": "4:3"}, controls="c", players=1,
                roms=[{"file": "a"}], multiplayer={"local": "2"})
     PORT_ONLY = dict(emulator="mame", rom="r", args=["-a"], cwd="c", url="u", source="s", builds={"b": {}})
 
     def versions(self, **v):
-        g = game(**self.OWN, **self.PORT_ONLY, versions=[{"id": "v", "label": "V", **v}])
+        g = game(**self.OWN, **self.PORT_ONLY, exe="PC/main.exe", versions=[{"id": "v", "label": "V", **v}])
         return dict((i, e) for i, _, e in gl.game_versions(g, {"mame": {"name": "MAME"}}))
 
     def test_another_emulator(self):
         e = self.versions(emulator="duckstation")["v"]
         default = game()
-        for f in self.OWN:
-            self.assertEqual(getattr(e, f), getattr(default, f), f)
+        for f in (*self.OWN, *self.PORT_ONLY, "exe"):
+            if f != "emulator":
+                self.assertEqual(getattr(e, f), getattr(default, f), f)
+        self.assertEqual(e.emulator, "duckstation")
 
     def test_a_port(self):
         e = self.versions(exe="PC/x.exe")["v"]

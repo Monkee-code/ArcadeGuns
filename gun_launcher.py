@@ -29,6 +29,7 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame  # noqa: E402
 
 import artwork  # noqa: E402
+import crt  # noqa: E402
 import emusetup  # noqa: E402
 import gunlink  # noqa: E402
 import guns  # noqa: E402
@@ -103,6 +104,7 @@ class Game:
     feedback: dict | None = None  # the game's recoil signal: {"kind": "windows"|"network", "port", "signals": {name: player}}
     setup: dict | None = None  # this game's own choices for its emulator's gun setup, e.g. {"gun": "Justifier"}
     gun: dict | None = None  # modes it needs the guns in (gunlink.MODES), over its emulator's own "gun"
+    crt: dict | None = None  # over its emulator's "crt": {"lines": 480} of its picture, {"lines": 0} for no CRT filter
     keys: dict | None = None  # {"B": "5"}: that button of the gun presses this key too (guns.GunKeys), for the coin
     controls: str = ""  # anything beyond aim and trigger: "Pedal (right click): come out of cover"
     players: int | None = None  # how many guns this version takes at once; unset: 2
@@ -269,7 +271,7 @@ def with_build(game: Game, emu_id: str | None) -> Game:
 
 
 MAIN = "main"
-_PORT_RESETS = dict(emulator=None, rom=None, names=None, untested=False, setup=None, keys=None,
+_PORT_RESETS = dict(emulator=None, rom=None, names=None, untested=False, setup=None, keys=None, crt=None,
                     args=None, extra_args=None, cwd=None, note="", url=None, source=None,
                     recoil=None, feedback=None, gun=None, controls="", players=None, builds=None, roms=None)
 
@@ -318,9 +320,11 @@ def game_versions(game: Game, emulators: dict) -> list:
         # each version says its own
         base = replace(game, versions=None, multiplayer=None, roms=None, recoil=None, feedback=None, gun=None,
                        controls="", players=None, note="", extra_args=None, names=None, untested=False,
-                       setup=None, keys=None)
+                       setup=None, keys=None, crt=None)
         if "exe" in v and "emulator" not in v:  # a port: nothing of the emulator's carries over
             base = replace(base, **_PORT_RESETS)
+        elif "emulator" in v:  # an emulator: nothing of the port's carries over, its exe least of all
+            base = replace(base, exe=None, rom=None, args=None, cwd=None, url=None, source=None, builds=None)
         over = {k: val for k, val in v.items() if k in known}
         out.append((v["id"], v.get("label", v["id"]), replace(base, **over)))
     return out
@@ -329,6 +333,11 @@ def game_versions(game: Game, emulators: dict) -> list:
 def gun_modes(g: Game, emulators: dict) -> dict:
     """The modes the guns go to for this game: what its emulator needs, then what the game itself needs."""
     return {**(emulators.get(g.emulator, {}).get("gun") or {} if g.emulator else {}), **(g.gun or {})}
+
+
+def crt_of(g: Game, emulators: dict) -> dict:
+    """The CRT filter for this game (crt.apply): how its emulator gets it, and how many lines its picture has."""
+    return {**(emulators.get(g.emulator, {}).get("crt") or {} if g.emulator else {}), **(g.crt or {})}
 
 
 def gun_keys(g: Game, emulators: dict) -> dict:
@@ -926,7 +935,7 @@ class App:
         self.links: dict = {}  # player -> gunlink.SerialGun, while a game runs or the gun check is open
         self.session: gunlink.GunSession | None = None
         self.gun_keys: guns.GunKeys | None = None
-        self.recoil_mode, self.rumble = "game", True
+        self.recoil_mode, self.rumble, self.crt = "game", True, True
         self.hits: list = []  # [(rect, on shot, on hover)] of what was drawn, the last one on top
         self.pointer: tuple | None = None  # where the cursor is, in the launcher's 1280x720
         self.ignore_shots = 0.0  # just back from a game: don't start another by shooting on
@@ -1122,6 +1131,8 @@ class App:
             self.recoil_mode = st["recoil"]
         if isinstance(st.get("rumble"), bool):
             self.rumble = st["rumble"]
+        if isinstance(st.get("crt"), bool):
+            self.crt = st["crt"]
         if st.get("pictures") in artwork.STYLES:
             self.art_style = st["pictures"]
         self.view = st.get("view") if st.get("view") in VIEWS else self.config.settings.get("view", "grid")
@@ -1142,7 +1153,7 @@ class App:
             return
         g = self.current_game()
         st = {"view": self.view, "tab": self.tabs[self.tab]["id"], "game": g.id if g else None, "builds": self.builds,
-              "recoil": self.recoil_mode, "rumble": self.rumble,
+              "recoil": self.recoil_mode, "rumble": self.rumble, "crt": self.crt,
               "pictures": self.art_style}
         try:
             STATE_PATH.write_text(json.dumps(st, indent=2), encoding="utf-8")
@@ -1298,10 +1309,19 @@ class App:
         self.find_guns()
         emu = self.config.emulators.get(eg.emulator, {}) if eg.emulator else {}
         extra = []
+        look = crt_of(eg, self.config.emulators)
+        exe = eg.exe or emu.get("exe")
+        if look and exe:
+            try:
+                crt.apply(resolve_path(exe, APP_DIR).parent, APP_DIR / "Emulators" / "ReShade", look, self.crt,
+                          self.screen_height())
+            except OSError as e:  # e.g. the DLL is still in use: the game still starts
+                log(f"{eg.id}: couldn't set the CRT filter: {e}")
         if emu.get("setup"):
             try:
                 extra = emusetup.prepare(emu["setup"], resolve_path(emu["exe"], APP_DIR).parent, self.players, self.mice,
-                                         {**(emu.get("setup_options") or {}), **(eg.setup or {})})
+                                         {**(emu.get("setup_options") or {}), **(eg.setup or {}),
+                                          "crt": bool(self.crt and look.get("lines"))})
             except OSError as e:
                 log(f"{eg.id}: couldn't write the emulator's gun settings: {e}")
         if self.headless:
@@ -1316,6 +1336,23 @@ class App:
                 extra += emu.get("feedback_args", [])
         log(f"{eg.id}: {len(self.players)} gun(s), {len(self.links)} with a serial port; modes {modes or 'unchanged'}")
         return extra
+
+    def screen_height(self) -> int:
+        """In real pixels: with Windows' display scaling on, pygame reports fewer."""
+        try:
+            u32, g32 = ctypes.windll.user32, ctypes.windll.gdi32
+            u32.GetDC.restype = ctypes.c_void_p
+            dc = ctypes.c_void_p(u32.GetDC(None))
+            h = g32.GetDeviceCaps(dc, 117)  # DESKTOPVERTRES
+            u32.ReleaseDC(None, dc)
+            if h > 0:
+                return h
+        except AttributeError:  # not Windows
+            pass
+        try:
+            return pygame.display.get_desktop_sizes()[0][1]
+        except (IndexError, pygame.error):
+            return 1080
 
     def end_session(self):
         if self.gun_keys:
@@ -1627,6 +1664,7 @@ class App:
         items += [("Gun check: aim, recoil and rumble", self.start_check),
                   (f"Recoil: {RECOIL_MODES[self.recoil_mode]}", self.cycle_recoil),
                   (f"Rumble: {'on' if self.rumble else 'off'}", self.toggle_rumble),
+                  (f"CRT filter: {'CRT-Royale' if self.crt else 'off'}", self.toggle_crt),
                   ("Set up guns (player 1 and 2, quit buttons)", self.start_learn)]
         if self.available:
             items.append((f"Install all updates ({len(self.available)})", self.install_all))
@@ -1645,6 +1683,10 @@ class App:
     def cycle_recoil(self):
         modes = list(RECOIL_MODES)
         self.recoil_mode = modes[(modes.index(self.recoil_mode) + 1) % len(modes)]
+        self.save_state()
+
+    def toggle_crt(self):
+        self.crt = not self.crt
         self.save_state()
 
     def toggle_rumble(self):

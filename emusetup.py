@@ -7,6 +7,7 @@ Only the emulators inside the launcher's own folder are touched, and only the se
 from __future__ import annotations
 
 import re
+import struct
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
@@ -14,7 +15,8 @@ from guns import device_id
 
 
 def set_ini(path: Path, section: str, values: dict, quote: bool = False):
-    """Set keys in one section of an ini file, keeping everything else in it as it is."""
+    """Set keys in one section of an ini file, keeping everything else in it as it is. A list is the key once per
+    item, as DuckStation and PCSX2 write a button with two bindings."""
     try:
         text = path.read_text(encoding="utf-8-sig")
     except OSError:
@@ -35,12 +37,14 @@ def set_ini(path: Path, section: str, values: dict, quote: bool = False):
             if m and m.group(1) in values:
                 if m.group(1) not in todo:
                     continue  # the same key twice
-                line = _ini_line(m.group(1), todo.pop(m.group(1)), quote)
+                out += _ini_lines(m.group(1), todo.pop(m.group(1)), quote)
+                at = len(out)
+                continue
         out.append(line)
-        if inside:
+        if inside and (line.strip() or at is None):
             at = len(out)
     if todo:
-        new = [_ini_line(k, v, quote) for k, v in todo.items()]
+        new = [ln for k, v in todo.items() for ln in _ini_lines(k, v, quote)]
         if not any(re.match(r"\s*\[\s*" + re.escape(section) + r"\s*\]", ln, re.I) for ln in out):
             out += [f"[{section}]"] if not out or not out[-1].strip() else ["", f"[{section}]"]
             at = len(out)
@@ -49,6 +53,10 @@ def set_ini(path: Path, section: str, values: dict, quote: bool = False):
     if new_text != text:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new_text, encoding="utf-8")
+
+
+def _ini_lines(k, v, quote):
+    return [_ini_line(k, x, quote) for x in (v if isinstance(v, list) else [v])]
 
 
 def _ini_line(k, v, quote):
@@ -76,14 +84,17 @@ def mame(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     ports = []
     for n, coin, start in ((1, "KEYCODE_5", "KEYCODE_1"), (2, "KEYCODE_6", "KEYCODE_2")):
         b = f"{kind}_{n}_BUTTON"
-        ports += [f'            <port type="COIN{n}"><newseq type="standard">{coin} OR {b}3</newseq></port>',
-                  f'            <port type="START{n}"><newseq type="standard">{start} OR {b}3</newseq></port>',
+        ports += [f'            <port type="COIN{n}"><newseq type="standard">{coin} OR {b}3 OR JOYCODE_{n}_SELECT</newseq></port>',
+                  f'            <port type="START{n}"><newseq type="standard">{start} OR {b}3 OR JOYCODE_{n}_START</newseq></port>',
                   f'            <port type="P{n}_PEDAL"><newseq type="increment">{b}2</newseq></port>']
     text = ('<?xml version="1.0"?>\n<!-- written by ArcadeGuns before each game -->\n<mameconfig version="10">\n'
             '    <system name="default">\n        <input>\n' + "\n".join(rows + ports) +
             "\n        </input>\n    </system>\n</mameconfig>\n")
     (exe_dir / "ctrlr").mkdir(exist_ok=True)
     (exe_dir / "ctrlr" / "ArcadeGuns.cfg").write_text(text, encoding="utf-8")
+    ui = exe_dir / "ui.ini"  # no "known problems, press any key" box: a gun has no keys
+    if not ui.exists():
+        ui.write_text("skip_warnings             1\n", encoding="utf-8")
     args = ["-ctrlr", "ArcadeGuns"]
     if rows:
         return args + ["-lightgun", "-lightgunprovider", "rawinput", "-lightgun_device", "lightgun"]
@@ -112,8 +123,8 @@ def supermodel(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
         v[f"InputTrigger{s}"] = v[f"InputAnalogTriggerLeft{s}"] = bind(keys[0], "LEFT_BUTTON")
         v[f"InputOffscreen{s}"] = v[f"InputAnalogTriggerRight{s}"] = bind(keys[1], "RIGHT_BUTTON")
         v[f"InputAutoTrigger{s}"] = 1
-        v[f"InputStart{i + 1}"] = bind(keys[2], "MIDDLE_BUTTON")
-        v[f"InputCoin{i + 1}"] = bind(keys[3], "MIDDLE_BUTTON")
+        v[f"InputStart{i + 1}"] = bind(keys[2], "MIDDLE_BUTTON") + f",JOY{i + 1}_BUTTON8"  # a pad's Start and Back
+        v[f"InputCoin{i + 1}"] = bind(keys[3], "MIDDLE_BUTTON") + f",JOY{i + 1}_BUTTON7"
     v["InputSystem"] = "rawinput" if paths else "dinput"
     set_ini(ini, "Global", v, quote=True)
     return []
@@ -128,6 +139,7 @@ def flycast(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
         uid = "raw_mouse_" + re.sub(r"[=\[\]]", "_", p.removeprefix("\\\\?\\HID#"))
         v["maple_" + uid] = paths.index(p) if p in paths else 3  # the desk mouse out of the way, on port 4
     set_ini(exe_dir / "emu.cfg", "input", v)
+    set_ini(exe_dir / "emu.cfg", "config", {"pvr.rend": 2})  # Direct3D 11, the CRT filter's way in
     set_ini(exe_dir / "emu.cfg", "window", {"fullscreen": "yes"})
     return []
 
@@ -139,7 +151,7 @@ def retroarch(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     shot = right click, start = middle click."""
     order = list(reversed(mice))  # as its log numbers them
     paths = [p for p in paths_of(players, mice) if p]
-    v = {"input_driver": "raw" if paths else "dinput", "video_fullscreen": "true", "config_save_on_exit": "false",
+    v = {"input_driver": "raw" if paths else "dinput", "input_joypad_driver": "xinput", "input_player1_joypad_index": 0, "video_fullscreen": "true", "config_save_on_exit": "false",
          "pause_nonactive": "false", "confirm_quit": "false", "input_auto_mouse_grab": "false",
          "core_options_path": ":\\ArcadeGuns-core-options.cfg", "global_core_options": "true"}
     ports = opts.get("gun_ports", [1, 2])
@@ -148,6 +160,11 @@ def retroarch(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
             v[f"input_player{port}_mouse_index"] = order.index(paths[i])
         for name, button in (("trigger", 1), ("offscreen_shot", 2), ("start", 3), ("aux_a", 2)):
             v[f"input_player{port}_gun_{name}_mbtn"] = button
+        if i == 0:  # the controller beside the guns, for what a gun hasn't got
+            v[f"input_player{port}_joypad_index"] = 0
+            for name, button in (("start", 6), ("select", 7), ("dpad_up", "h0up"), ("dpad_down", "h0down"),
+                                 ("dpad_left", "h0left"), ("dpad_right", "h0right")):
+                v[f"input_player{port}_gun_{name}_btn"] = button
     # the console's own pad, for games that start (or choose) with it: start = middle click, select = right click
     if paths:
         v["input_player1_mouse_index"] = order.index(paths[0])
@@ -157,7 +174,22 @@ def retroarch(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     out = ["--appendconfig", str(exe_dir / "ArcadeGuns.cfg"), "-L", str(exe_dir / "cores" / f"{opts['core']}_libretro.dll")]
     for port, device in (opts.get("devices") or {}).items():
         out += ["-d", f"{port}:{device}"]
+    if opts.get("crt"):
+        preset = exe_dir / "shaders" / "ArcadeGuns-crt.slangp"
+        preset.parent.mkdir(exist_ok=True)
+        preset.write_text('#reference "shaders_slang/crt/crt-royale.slangp"\ngeom_mode_runtime = "0.0"\n'
+                          'border_size = "0.0000001"\n', encoding="utf-8")
+        out += ["--set-shader", str(preset)]
     return out
+
+
+def ps_pad(south="FaceSouth", east="FaceEast", west="FaceWest", north="FaceNorth") -> dict:
+    """The first controller as a PlayStation one, in PCSX2's names; DuckStation calls the four buttons A, B, X, Y."""
+    names = {**{k: f"DPad{k}" for k in ("Up", "Down", "Left", "Right")}, "Cross": south, "Circle": east,
+             "Square": west, "Triangle": north, "Start": "Start", "Select": "Back", "L1": "LeftShoulder",
+             "R1": "RightShoulder", "L2": "+LeftTrigger", "R2": "+RightTrigger",
+             "LUp": "-LeftY", "LDown": "+LeftY", "LLeft": "-LeftX", "LRight": "+LeftX"}
+    return {k: f"SDL-0/{v}" for k, v in names.items()}
 
 
 # -- DuckStation: Pointer-0, Pointer-1... are the mice sorted by device path
@@ -169,19 +201,20 @@ def duckstation(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     paths = [p for p in paths_of(players, mice) if p]
     set_ini(ini, "Main", {"SetupWizardIncomplete": "false", "ConfirmPowerOff": "false", "SaveStateOnExit": "false"})
     set_ini(ini, "AutoUpdater", {"CheckAtStartup": "false"})
-    set_ini(ini, "InputSources", {"RawInput": "true" if paths else "false"})
+    set_ini(ini, "InputSources", {"RawInput": "true" if paths else "false", "SDL": "true"})
+    set_ini(ini, "GPU", {"Renderer": "D3D11"})  # the CRT filter's way in
     kind = opts.get("gun", "GunCon")
     for i in range(2):
-        if i and len(paths) < 2:
-            set_ini(ini, "Pad2", {"Type": "None"})
+        if i and len(paths) < 2:  # a controller in the empty port
+            set_ini(ini, "Pad2", {"Type": "AnalogController", **ps_pad("A", "B", "X", "Y")})
             continue
         ptr = f"Pointer-{order.index(paths[i]) if i < len(paths) else 0}"
         v = {"Type": kind, "Pointer": ptr, "Trigger": f"{ptr}/LeftButton"}
         if kind == "GunCon":
-            v |= {"A": f"{ptr}/RightButton", "B": f"{ptr}/MiddleButton"}
+            v |= {"A": [f"{ptr}/RightButton", f"SDL-{i}/Start"], "B": [f"{ptr}/MiddleButton", f"SDL-{i}/Back"]}
         else:
-            v |= {"Start": f"{ptr}/MiddleButton", "Back": f"{ptr}/RightButton"}
-        set_ini(ini, f"Pad{i + 1}", v)
+            v |= {"Start": [f"{ptr}/MiddleButton", f"SDL-{i}/Start"], "Back": [f"{ptr}/RightButton", f"SDL-{i}/Back"]}
+        set_ini(ini, f"Pad{i + 1}", v | {"CrosshairScale": 1 if opts.get("crosshair") else 0.0001})  # no "off" there
     return []
 
 
@@ -195,23 +228,60 @@ def pcsx2(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     v = {"Type": "guncon2"}
     for name, button in (("Trigger", "LeftButton"), ("A", "RightButton"), ("Start", "MiddleButton")):
         v[f"guncon2_{name}"] = f"Pointer-0/{button}"
+    # the gun's own D-pad and Select, or the desk keyboard: some games ask yes or no with them
+    for name, key in (("Up", "Up"), ("Down", "Down"), ("Left", "Left"), ("Right", "Right"), ("Select", "5"),
+                      ("B", "B"), ("C", "C")):
+        pad = {"Select": "Back", "B": "FaceWest", "C": "FaceNorth"}.get(name, "DPad" + name)
+        v[f"guncon2_{name}"] = [f"Keyboard/{key}", f"SDL-0/{pad}"]
     usb = opts.get("usb", 1)
     set_ini(ini, f"USB{usb}", v)
     set_ini(ini, f"USB{3 - usb}", {"Type": "None"})
+    set_ini(ini, "InputSources", {"Keyboard": "true", "Mouse": "true", "SDL": "true"})
+    set_ini(ini, "Pad1", {"Type": "DualShock2", **ps_pad()})  # the gun is on USB: the controller has its own port
+    set_ini(ini, "EmuCore/GS", {"Renderer": 3})  # Direct3D 11, the CRT filter's way in
+    set_ini(ini, "MemoryCards", {"Slot1_Enable": "true", "Slot1_Filename": "ArcadeGuns.ps2"})
+    ps2_memory_card(exe_dir / "memcards" / "ArcadeGuns.ps2")
     return []
+
+
+def ps2_memory_card(folder: Path):
+    """An empty, formatted memory card (PCSX2's folder kind): the games' own format question can't be answered
+    with a gun. An existing one is left alone."""
+    if folder.exists():
+        return
+    b = bytearray(b"\xff" * 0x2000)
+    b[:0x154] = bytes(0x154)
+    b[:28] = b"Sony PS2 Memory Card Format "
+    b[28:35] = b"1.2.0.0"
+    # page size, pages per cluster, pages per block, ...; clusters, first and last data cluster, root, spare blocks
+    struct.pack_into("<HHHH", b, 0x28, 512, 2, 16, 0xFF00)
+    struct.pack_into("<IIIIII", b, 0x30, 8192, 41, 8135, 0, 1023, 1022)
+    struct.pack_into("<I", b, 0x50, 8)  # where the list of free clusters starts
+    b[0xD0:0x150] = b"\xff" * 0x80  # no bad blocks
+    b[0x150], b[0x151] = 2, 0x52  # a PS2 card, with error correction
+    folder.mkdir(parents=True)
+    (folder / "_pcsx2_superblock").write_bytes(b)
 
 
 # -- Dolphin: the Windows cursor is the Wii Remote's pointer, so one gun
 
 def dolphin(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     user = exe_dir / "User" / "Config"
+
+    def pad(button):
+        return f"`XInput/0/Gamepad:{button}`"
+
     set_ini(user / "Dolphin.ini", "Interface", {"ConfirmStop": "False", "CursorVisibility": 0})
     set_ini(user / "Dolphin.ini", "Display", {"Fullscreen": "True"})
     set_ini(user / "Dolphin.ini", "Analytics", {"PermissionAsked": "True", "Enabled": "False"})
     set_ini(user / "WiimoteNew.ini", "Wiimote1", {
-        "Source": 1, "Device": "DInput/0/Keyboard Mouse", "Buttons/B": "`Click 0`", "Buttons/A": "`Click 1`",
-        "Buttons/+": "`Click 2`", "IR/Up": "`Cursor Y-`", "IR/Down": "`Cursor Y+`", "IR/Left": "`Cursor X-`",
-        "IR/Right": "`Cursor X+`", "Extension": opts.get("extension", "None")})
+        "Source": 1, "Device": "DInput/0/Keyboard Mouse", "Buttons/B": "`Click 0`", "Buttons/A": f"`Click 1` | {pad('Button A')}",
+        "Buttons/+": f"`Click 2` | {pad('Start')}", "IR/Up": "`Cursor Y-`", "IR/Down": "`Cursor Y+`", "IR/Left": "`Cursor X-`",
+        "IR/Right": "`Cursor X+`", "Extension": opts.get("extension", "None"),
+        "D-Pad/Up": f"`UP` | {pad('Pad N')}", "D-Pad/Down": f"`DOWN` | {pad('Pad S')}",
+        "D-Pad/Left": f"`LEFT` | {pad('Pad W')}", "D-Pad/Right": f"`RIGHT` | {pad('Pad E')}",
+        "Buttons/-": f"`5` | {pad('Back')}", "Buttons/1": f"`Z` | {pad('Button X')}",
+        "Buttons/2": f"`X` | {pad('Button Y')}", "Buttons/Home": f"`H` | {pad('Guide')}"})
     return []
 
 
