@@ -1,0 +1,1787 @@
+{
+ "settings": {
+  "start_fullscreen": true,
+  "view": "grid",
+  "exit_hold_seconds": 1.5,
+  "check_updates": false,
+  "capture_seconds": 30,
+  "gun_normal": {
+   "input": "mouse",
+   "offscreen": "corner",
+   "pedal": "reload",
+   "aspect": "full"
+  }
+ },
+ "systems": [
+  {
+   "id": "arcade",
+   "name": "Arcade",
+   "color": "#d23c3c"
+  },
+  {
+   "id": "psx",
+   "name": "PlayStation",
+   "color": "#6f7fa8"
+  },
+  {
+   "id": "saturn",
+   "name": "Saturn",
+   "color": "#3f6fd0"
+  },
+  {
+   "id": "dreamcast",
+   "name": "Dreamcast",
+   "color": "#e08a1e"
+  },
+  {
+   "id": "ps2",
+   "name": "PlayStation 2",
+   "color": "#2f4fd6"
+  },
+  {
+   "id": "nes",
+   "name": "NES",
+   "color": "#b8383c"
+  },
+  {
+   "id": "snes",
+   "name": "SNES",
+   "color": "#7d5fc4"
+  },
+  {
+   "id": "mastersystem",
+   "name": "Master System",
+   "color": "#c2413a"
+  },
+  {
+   "id": "megadrive",
+   "name": "Mega Drive / CD",
+   "color": "#2c2f3a"
+  },
+  {
+   "id": "wii",
+   "name": "Wii",
+   "color": "#45a5c9"
+  }
+ ],
+ "emulators": {
+  "mame": {
+   "name": "MAME",
+   "exe": "Emulators/MAME/mame.exe",
+   "romdir": [
+    "../../ROMs/mame"
+   ],
+   "rom_ext": ".7z",
+   "check_rom": true,
+   "args": [
+    "{rom}",
+    "-rompath",
+    "{romdirs}",
+    "-skip_gameinfo"
+   ],
+   "setup": "mame",
+   "gun": {
+    "aspect": "4:3"
+   },
+   "feedback": {
+    "kind": "windows"
+   },
+   "feedback_args": [
+    "-output",
+    "windows"
+   ],
+   "url": "https://www.mamedev.org/",
+   "_about": "Guns by raw input, numbered in ctrlr/ArcadeGuns.cfg at each start. MAME spreads the gun's whole range over the game's 4:3 picture, so a GUN4IR gun goes to 4:3 mode (M3.1) while it runs."
+  },
+  "supermodel": {
+   "name": "Supermodel",
+   "exe": "Emulators/Supermodel/supermodel.exe",
+   "romdir": [
+    "../../ROMs/model2",
+    "../../ROMs/model3"
+   ],
+   "check_rom": true,
+   "args": [
+    "{rom_file}",
+    "-fullscreen"
+   ],
+   "setup": "supermodel",
+   "gun": {
+    "offscreen": "button"
+   },
+   "feedback": {
+    "kind": "windows"
+   },
+   "feedback_args": [
+    "-outputs=win"
+   ],
+   "url": "https://github.com/trzy/Supermodel",
+   "_about": "Reloads on the right button, so a GUN4IR gun sends its off-screen shot as that button (M1.2)."
+  },
+  "flycast": {
+   "name": "Flycast",
+   "exe": "Emulators/Flycast/flycast.exe",
+   "romdir": [
+    "../../ROMs/naomi"
+   ],
+   "check_rom": true,
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "flycast",
+   "keys": {
+    "B": "A"
+   },
+   "url": "https://github.com/flyinghead/flycast",
+   "_about": "Its arcade games take coins from the keyboard only (the A key), so the gun's B button presses that too."
+  },
+  "flycast-dc": {
+   "name": "Flycast (Dreamcast)",
+   "exe": "Emulators/Flycast/flycast.exe",
+   "romdir": [
+    "../../ROMs/dreamcast"
+   ],
+   "rom_exts": [
+    ".chd",
+    ".gdi",
+    ".cue",
+    ".cdi"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "flycast",
+   "url": "https://github.com/flyinghead/flycast"
+  },
+  "duckstation": {
+   "name": "DuckStation",
+   "exe": "Emulators/DuckStation/duckstation-qt-x64-ReleaseLTCG.exe",
+   "romdir": [
+    "../../ROMs/psx"
+   ],
+   "rom_exts": [
+    ".chd",
+    ".cue",
+    ".pbp",
+    ".iso"
+   ],
+   "args": [
+    "-batch",
+    "-fullscreen",
+    "--",
+    "{rom_file}"
+   ],
+   "setup": "duckstation",
+   "url": "https://github.com/stenzek/duckstation"
+  },
+  "pcsx2": {
+   "name": "PCSX2",
+   "exe": "Emulators/PCSX2/pcsx2-qt.exe",
+   "romdir": [
+    "../../ROMs/ps2"
+   ],
+   "rom_exts": [
+    ".chd",
+    ".iso",
+    ".cso"
+   ],
+   "args": [
+    "-batch",
+    "-fullscreen",
+    "--",
+    "{rom_file}"
+   ],
+   "setup": "pcsx2",
+   "url": "https://github.com/PCSX2/pcsx2"
+  },
+  "dolphin": {
+   "name": "Dolphin",
+   "exe": "Emulators/Dolphin/Dolphin.exe",
+   "romdir": [
+    "../../ROMs/wii"
+   ],
+   "rom_exts": [
+    ".iso",
+    ".wbfs",
+    ".rvz",
+    ".wad"
+   ],
+   "args": [
+    "-b",
+    "-e",
+    "{rom_file}"
+   ],
+   "setup": "dolphin",
+   "url": "https://dolphin-emu.org/"
+  },
+  "ra-saturn": {
+   "name": "Beetle Saturn (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/saturn"
+   ],
+   "rom_exts": [
+    ".chd",
+    ".cue"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "mednafen_saturn",
+    "devices": {
+     "1": 260,
+     "2": 260
+    },
+    "gun_ports": [
+     1,
+     2
+    ],
+    "core_options": {
+     "beetle_saturn_virtuagun_input": "Lightgun",
+     "beetle_saturn_virtuagun_crosshair": "Off"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-nes": {
+   "name": "Nestopia (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/nes"
+   ],
+   "rom_exts": [
+    ".nes",
+    ".zip"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "nestopia",
+    "devices": {
+     "2": 262
+    },
+    "gun_ports": [
+     1
+    ],
+    "core_options": {
+     "nestopia_zapper_device": "lightgun",
+     "nestopia_show_crosshair": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-snes": {
+   "name": "Snes9x (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/snes"
+   ],
+   "rom_exts": [
+    ".sfc",
+    ".smc",
+    ".zip"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "snes9x",
+    "devices": {
+     "2": 260
+    },
+    "gun_ports": [
+     2
+    ],
+    "core_options": {
+     "snes9x_lightgun_mode": "Lightgun",
+     "snes9x_superscope_crosshair": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-sms": {
+   "name": "Genesis Plus GX (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/mastersystem"
+   ],
+   "rom_exts": [
+    ".sms",
+    ".zip"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "genesis_plus_gx",
+    "devices": {
+     "1": 260
+    },
+    "gun_ports": [
+     1
+    ],
+    "core_options": {
+     "genesis_plus_gx_gun_input": "lightgun",
+     "genesis_plus_gx_gun_cursor": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-menacer": {
+   "name": "Genesis Plus GX (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/megadrive"
+   ],
+   "rom_exts": [
+    ".md",
+    ".bin",
+    ".gen",
+    ".zip"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "genesis_plus_gx",
+    "devices": {
+     "2": 516
+    },
+    "gun_ports": [
+     2
+    ],
+    "core_options": {
+     "genesis_plus_gx_gun_input": "lightgun",
+     "genesis_plus_gx_gun_cursor": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-justifier": {
+   "name": "Genesis Plus GX (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/megadrive"
+   ],
+   "rom_exts": [
+    ".md",
+    ".bin",
+    ".gen",
+    ".zip"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "genesis_plus_gx",
+    "devices": {
+     "2": 772
+    },
+    "gun_ports": [
+     2,
+     3
+    ],
+    "core_options": {
+     "genesis_plus_gx_gun_input": "lightgun",
+     "genesis_plus_gx_gun_cursor": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  },
+  "ra-segacd": {
+   "name": "Genesis Plus GX (RetroArch)",
+   "exe": "Emulators/RetroArch/retroarch.exe",
+   "romdir": [
+    "../../ROMs/segacd"
+   ],
+   "rom_exts": [
+    ".chd",
+    ".cue"
+   ],
+   "args": [
+    "{rom_file}"
+   ],
+   "setup": "retroarch",
+   "setup_options": {
+    "core": "genesis_plus_gx",
+    "devices": {
+     "2": 772
+    },
+    "gun_ports": [
+     2,
+     3
+    ],
+    "core_options": {
+     "genesis_plus_gx_gun_input": "lightgun",
+     "genesis_plus_gx_gun_cursor": "disabled"
+    }
+   },
+   "url": "https://www.retroarch.com/"
+  }
+ },
+ "games": [
+  {
+   "id": "timecris",
+   "title": "Time Crisis",
+   "year": 1996,
+   "system": "arcade",
+   "version_label": "namco22-decompile",
+   "exe": "PC/namco22-decompile/TimeCrisis.exe",
+   "args": [
+    "--fullscreen"
+   ],
+   "url": "https://github.com/spacestate1/namco22-decompile",
+   "source": "namco22",
+   "players": 1,
+   "roms": [
+    {
+     "file": "roms/timecris.zip",
+     "what": "the MAME set"
+    }
+   ],
+   "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin. Trigger: start",
+   "keys": {
+    "B": "5"
+   },
+   "recoil": "trigger",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Time Crisis"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1,
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start"
+    }
+   ]
+  },
+  {
+   "id": "timecrs2",
+   "title": "Time Crisis II",
+   "year": 1997,
+   "system": "arcade",
+   "version_label": "namco22-decompile",
+   "exe": "PC/namco22-decompile/TimeCrisis2.exe",
+   "args": [
+    "--fullscreen"
+   ],
+   "url": "https://github.com/spacestate1/namco22-decompile",
+   "source": "namco22",
+   "players": 1,
+   "roms": [
+    {
+     "file": "roms/timecrs2.zip",
+     "what": "the MAME set"
+    }
+   ],
+   "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin. Trigger: start",
+   "keys": {
+    "B": "5"
+   },
+   "recoil": "signal",
+   "feedback": {
+    "kind": "network",
+    "signals": {
+     "gun_recoil": 1
+    }
+   },
+   "versions": [
+    {
+     "id": "ps2",
+     "label": "PlayStation 2",
+     "emulator": "pcsx2",
+     "names": [
+      "Time Crisis II",
+      "Time Crisis 2"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "crszone",
+   "title": "Crisis Zone",
+   "year": 1999,
+   "system": "arcade",
+   "version_label": "namco22-decompile",
+   "exe": "PC/namco22-decompile/CrisisZone.exe",
+   "args": [
+    "--fullscreen"
+   ],
+   "url": "https://github.com/spacestate1/namco22-decompile",
+   "source": "namco22",
+   "players": 1,
+   "roms": [
+    {
+     "file": "roms/crszone.zip",
+     "what": "the MAME set"
+    }
+   ],
+   "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin. Trigger: start",
+   "keys": {
+    "B": "5"
+   },
+   "recoil": "signal",
+   "feedback": {
+    "kind": "network",
+    "signals": {
+     "gun_recoil": 1
+    }
+   },
+   "versions": [
+    {
+     "id": "ps2",
+     "label": "PlayStation 2",
+     "emulator": "pcsx2",
+     "names": [
+      "Time Crisis: Crisis Zone"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "hotd",
+   "title": "The House of the Dead",
+   "year": 1997,
+   "system": "arcade",
+   "emulator": "supermodel",
+   "rom": "hotd",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "versions": [
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "The House of the Dead"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "hotd2",
+   "title": "The House of the Dead 2",
+   "year": 1998,
+   "system": "arcade",
+   "emulator": "flycast",
+   "rom": "hotd2",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen. B: coin and start",
+   "versions": [
+    {
+     "id": "dc",
+     "label": "Dreamcast",
+     "emulator": "flycast-dc",
+     "names": [
+      "The House of the Dead 2"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "hotd3",
+   "title": "The House of the Dead III",
+   "year": 2002,
+   "system": "arcade",
+   "recoil": "untested",
+   "url": "https://github.com/Kerubu/hotd3-recomp",
+   "note": "Needs gdx-0001.chd and the HOTD3 recompilation: not set up yet.",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "vcop",
+   "title": "Virtua Cop",
+   "year": 1994,
+   "system": "arcade",
+   "emulator": "supermodel",
+   "rom": "vcop",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "versions": [
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Virtua Cop"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "vcop2",
+   "title": "Virtua Cop 2",
+   "year": 1995,
+   "system": "arcade",
+   "emulator": "supermodel",
+   "rom": "vcop2",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "versions": [
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Virtua Cop 2"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    },
+    {
+     "id": "dc",
+     "label": "Dreamcast",
+     "emulator": "flycast-dc",
+     "names": [
+      "Virtua Cop 2"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "lostwsga",
+   "title": "The Lost World: Jurassic Park",
+   "year": 1997,
+   "system": "arcade",
+   "emulator": "supermodel",
+   "rom": "lostwsga",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ptblank",
+   "title": "Point Blank",
+   "year": 1994,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "ptblank",
+   "recoil": "trigger",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Point Blank"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ptblank2",
+   "title": "Point Blank 2",
+   "year": 1999,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "ptblank2",
+   "recoil": "signal",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Point Blank 2"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ptblank3",
+   "title": "Point Blank 3",
+   "year": 2000,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "ptblank3",
+   "recoil": "trigger",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Point Blank 3"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ghlpanic",
+   "title": "Ghoul Panic",
+   "year": 1999,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "ghlpanic",
+   "recoil": "signal",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Ghoul Panic"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "area51",
+   "title": "Area 51",
+   "year": 1995,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "area51",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "roms": [
+    {
+     "file": "../../ROMs/mame/area51/area51.chd",
+     "what": "the game's hard disk or disc image"
+    }
+   ],
+   "untested": true,
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Area 51"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "setup": {
+      "gun": "Justifier"
+     }
+    },
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Area 51"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "maxforce",
+   "title": "Maximum Force",
+   "year": 1997,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "maxforce",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "roms": [
+    {
+     "file": "../../ROMs/mame/maxforce/maxforce.chd",
+     "what": "the game's hard disk or disc image"
+    }
+   ],
+   "untested": true,
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Maximum Force"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "setup": {
+      "gun": "Justifier"
+     }
+    },
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Maximum Force"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "carnevil",
+   "title": "CarnEvil",
+   "year": 1998,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "carnevil",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "roms": [
+    {
+     "file": "../../ROMs/mame/carnevil/carnevil.chd",
+     "what": "the game's hard disk or disc image"
+    }
+   ],
+   "untested": true,
+   "version_label": "Arcade"
+  },
+  {
+   "id": "cryptklr",
+   "title": "Crypt Killer",
+   "year": 1995,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "cryptklr",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "roms": [
+    {
+     "file": "../../ROMs/mame/cryptklr/420uaa04.chd",
+     "what": "the game's hard disk or disc image"
+    }
+   ],
+   "untested": true,
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Crypt Killer"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "setup": {
+      "gun": "Justifier"
+     }
+    },
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Crypt Killer"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "lethalen",
+   "title": "Lethal Enforcers",
+   "year": 1992,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "lethalen",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "versions": [
+    {
+     "id": "ps1",
+     "label": "PlayStation",
+     "emulator": "duckstation",
+     "names": [
+      "Lethal Enforcers I & II",
+      "Lethal Enforcers I and II"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "setup": {
+      "gun": "Justifier"
+     }
+    },
+    {
+     "id": "md",
+     "label": "Mega Drive",
+     "emulator": "ra-justifier",
+     "names": [
+      "Lethal Enforcers"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "le2",
+   "title": "Lethal Enforcers II: Gun Fighters",
+   "year": 1994,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "le2",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "versions": [
+    {
+     "id": "md",
+     "label": "Mega Drive",
+     "emulator": "ra-justifier",
+     "names": [
+      "Lethal Enforcers II - Gun Fighters",
+      "Lethal Enforcers II"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "revx",
+   "title": "Revolution X",
+   "year": 1994,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "revx",
+   "recoil": "untested",
+   "controls": "A: bomb (CD). B: coin and start",
+   "note": "First start: it asks you to calibrate. Aim at each target it shows and shoot.",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "term2",
+   "title": "Terminator 2: Judgment Day",
+   "year": 1991,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "term2",
+   "recoil": "signal",
+   "controls": "A (or pedal): missile. B: coin and start",
+   "versions": [
+    {
+     "id": "md",
+     "label": "Mega Drive",
+     "emulator": "ra-menacer",
+     "names": [
+      "T2 - The Arcade Game",
+      "T2 The Arcade Game"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "opwolf",
+   "title": "Operation Wolf",
+   "year": 1987,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "opwolf",
+   "recoil": "signal",
+   "players": 1,
+   "controls": "A (or pedal): grenade. B: coin and start",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "policetr",
+   "title": "Police Trainer",
+   "year": 1996,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "policetr",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "luckywld",
+   "title": "Lucky & Wild",
+   "year": 1992,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "luckywld",
+   "recoil": "trigger",
+   "controls": "One gun drives and shoots, the other shoots. Pedal (A): gas",
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ninjaslt",
+   "title": "Ninja Assault",
+   "year": 2000,
+   "system": "arcade",
+   "emulator": "flycast",
+   "rom": "ninjaslt",
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen. B: coin and start",
+   "versions": [
+    {
+     "id": "ps2",
+     "label": "PlayStation 2",
+     "emulator": "pcsx2",
+     "names": [
+      "Ninja Assault"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "confmiss",
+   "title": "Confidential Mission",
+   "year": 2000,
+   "system": "arcade",
+   "version_label": "Dreamcast",
+   "emulator": "flycast-dc",
+   "names": [
+    "Confidential Mission"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "controls": "Reload: shoot off-screen. B: start",
+   "versions": [
+    {
+     "id": "naomi",
+     "label": "Arcade (Naomi)",
+     "emulator": "flycast",
+     "rom": "confmiss",
+     "recoil": "trigger",
+     "untested": true,
+     "roms": [
+      {
+       "file": "../../ROMs/naomi/gds-0001.chd|../../ROMs/naomi/confmiss/gds-0001.chd",
+       "what": "its GD-ROM"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vnight",
+   "title": "Vampire Night",
+   "year": 2000,
+   "system": "arcade",
+   "recoil": "untested",
+   "url": "https://github.com/davidptrssvea/Vampire-Night-Recomp",
+   "note": "Needs vpn1cd0.chd and the recompilation: not set up yet.",
+   "versions": [
+    {
+     "id": "ps2",
+     "label": "PlayStation 2",
+     "emulator": "pcsx2",
+     "names": [
+      "Vampire Night"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "ghostsqu",
+   "title": "Ghost Squad",
+   "year": 2004,
+   "system": "arcade",
+   "version_label": "Wii",
+   "emulator": "dolphin",
+   "names": [
+    "Ghost Squad"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "lghost",
+   "title": "Laser Ghost",
+   "year": 1990,
+   "system": "arcade",
+   "emulator": "mame",
+   "rom": "lghost",
+   "recoil": "untested",
+   "controls": "B: coin and start",
+   "note": "First start: it asks you to calibrate. Aim at each flashing point and shoot.",
+   "versions": [
+    {
+     "id": "sms",
+     "label": "Master System",
+     "emulator": "ra-sms",
+     "names": [
+      "Laser Ghost"
+     ],
+     "untested": true,
+     "recoil": "trigger"
+    }
+   ],
+   "version_label": "Arcade"
+  },
+  {
+   "id": "duckhunt",
+   "title": "Duck Hunt",
+   "year": 1984,
+   "system": "nes",
+   "emulator": "mame",
+   "rom": "duckhunt",
+   "recoil": "trigger",
+   "players": 1,
+   "version_label": "Arcade (MAME)",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "nes",
+     "label": "NES",
+     "emulator": "ra-nes",
+     "names": [
+      "Duck Hunt"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "hogalley",
+   "title": "Hogan's Alley",
+   "year": 1984,
+   "system": "nes",
+   "emulator": "mame",
+   "rom": "hogalley",
+   "recoil": "trigger",
+   "players": 1,
+   "version_label": "Arcade (MAME)",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "nes",
+     "label": "NES",
+     "emulator": "ra-nes",
+     "names": [
+      "Hogan's Alley"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "vsgshoe",
+   "title": "Gumshoe",
+   "year": 1986,
+   "system": "nes",
+   "emulator": "mame",
+   "rom": "vsgshoe",
+   "recoil": "trigger",
+   "players": 1,
+   "version_label": "Arcade (MAME)",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "nes",
+     "label": "NES",
+     "emulator": "ra-nes",
+     "names": [
+      "Gumshoe"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "pc_wgnmn",
+   "title": "Wild Gunman",
+   "year": 1984,
+   "system": "nes",
+   "emulator": "mame",
+   "rom": "pc_wgnmn",
+   "recoil": "trigger",
+   "players": 1,
+   "version_label": "Arcade (MAME)",
+   "controls": "B: coin and start",
+   "versions": [
+    {
+     "id": "nes",
+     "label": "NES",
+     "emulator": "ra-nes",
+     "names": [
+      "Wild Gunman"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "players": 1
+    }
+   ]
+  },
+  {
+   "id": "psx-timecrisisprojecttitan",
+   "title": "Time Crisis: Project Titan",
+   "year": 2001,
+   "system": "psx",
+   "emulator": "duckstation",
+   "names": [
+    "Time Crisis - Project Titan"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "psx-elementalgearbolt",
+   "title": "Elemental Gearbolt",
+   "year": 1998,
+   "system": "psx",
+   "emulator": "duckstation",
+   "names": [
+    "Elemental Gearbolt"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "setup": {
+    "gun": "Justifier"
+   }
+  },
+  {
+   "id": "psx-diehardtrilogy",
+   "title": "Die Hard Trilogy",
+   "year": 1996,
+   "system": "psx",
+   "emulator": "duckstation",
+   "names": [
+    "Die Hard Trilogy"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "versions": [
+    {
+     "id": "saturn",
+     "label": "Saturn",
+     "emulator": "ra-saturn",
+     "names": [
+      "Die Hard Trilogy"
+     ],
+     "untested": true,
+     "recoil": "trigger",
+     "controls": "Reload: shoot off-screen, or A. B: start"
+    }
+   ],
+   "setup": {
+    "gun": "Justifier"
+   }
+  },
+  {
+   "id": "saturn-scudthedisposableassas",
+   "title": "Scud: The Disposable Assassin",
+   "year": 1997,
+   "system": "saturn",
+   "emulator": "ra-saturn",
+   "names": [
+    "Scud - The Disposable Assassin"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "saturn-mightyhits",
+   "title": "Mighty Hits",
+   "year": 1996,
+   "system": "saturn",
+   "emulator": "ra-saturn",
+   "names": [
+    "Mighty Hits"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "saturn-deathcrimson",
+   "title": "Death Crimson",
+   "year": 1996,
+   "system": "saturn",
+   "emulator": "ra-saturn",
+   "names": [
+    "Death Crimson"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "dreamcast-deathcrimson2",
+   "title": "Death Crimson 2",
+   "year": 1999,
+   "system": "dreamcast",
+   "emulator": "flycast-dc",
+   "names": [
+    "Death Crimson 2",
+    "Death Crimson 2 - Meranito no Saidan"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "dreamcast-deathcrimsonox",
+   "title": "Death Crimson OX",
+   "year": 2000,
+   "system": "dreamcast",
+   "emulator": "flycast-dc",
+   "names": [
+    "Death Crimson OX"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "ps2-timecrisis3",
+   "title": "Time Crisis 3",
+   "year": 2003,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Time Crisis 3"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "ps2-residentevildeadaim",
+   "title": "Resident Evil: Dead Aim",
+   "year": 2003,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Resident Evil - Dead Aim"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "ps2-endgame",
+   "title": "Endgame",
+   "year": 2002,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Endgame"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "ps2-police247",
+   "title": "Police 24/7",
+   "year": 2001,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Police 24-7",
+    "Police 247",
+    "Police 911"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "ps2-gunfighteriirevengeofj",
+   "title": "Gunfighter II: Revenge of Jesse James",
+   "year": 2003,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Gunfighter II - Revenge of Jesse James"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "ps2-dinostalker",
+   "title": "Dino Stalker",
+   "year": 2002,
+   "system": "ps2",
+   "emulator": "pcsx2",
+   "names": [
+    "Dino Stalker"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "nes-totheearth",
+   "title": "To the Earth",
+   "year": 1989,
+   "system": "nes",
+   "emulator": "ra-nes",
+   "names": [
+    "To the Earth"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "nes-gotchathesport",
+   "title": "Gotcha! The Sport!",
+   "year": 1987,
+   "system": "nes",
+   "emulator": "ra-nes",
+   "names": [
+    "Gotcha! - The Sport!",
+    "Gotcha! The Sport!"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "snes-battleclash",
+   "title": "Battle Clash",
+   "year": 1992,
+   "system": "snes",
+   "emulator": "ra-snes",
+   "names": [
+    "Battle Clash"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "snes-metalcombatfalconsreve",
+   "title": "Metal Combat: Falcon's Revenge",
+   "year": 1993,
+   "system": "snes",
+   "emulator": "ra-snes",
+   "names": [
+    "Metal Combat - Falcon's Revenge"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "snes-yoshissafari",
+   "title": "Yoshi's Safari",
+   "year": 1993,
+   "system": "snes",
+   "emulator": "ra-snes",
+   "names": [
+    "Yoshi's Safari"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "snes-superscope6",
+   "title": "Super Scope 6",
+   "year": 1992,
+   "system": "snes",
+   "emulator": "ra-snes",
+   "names": [
+    "Super Scope 6"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "snes-tinstar",
+   "title": "Tin Star",
+   "year": 1994,
+   "system": "snes",
+   "emulator": "ra-snes",
+   "names": [
+    "Tin Star"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "mastersystem-safarihunt",
+   "title": "Safari Hunt",
+   "year": 1986,
+   "system": "mastersystem",
+   "emulator": "ra-sms",
+   "names": [
+    "Hang On & Safari Hunt",
+    "Hang-On & Safari Hunt",
+    "Safari Hunt"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "mastersystem-marksmanshootingtrapsh",
+   "title": "Marksman Shooting & Trap Shooting",
+   "year": 1986,
+   "system": "mastersystem",
+   "emulator": "ra-sms",
+   "names": [
+    "Marksman Shooting & Trap Shooting"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "mastersystem-gangstertown",
+   "title": "Gangster Town",
+   "year": 1987,
+   "system": "mastersystem",
+   "emulator": "ra-sms",
+   "names": [
+    "Gangster Town"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "mastersystem-shootinggallery",
+   "title": "Shooting Gallery",
+   "year": 1987,
+   "system": "mastersystem",
+   "emulator": "ra-sms",
+   "names": [
+    "Shooting Gallery"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "megadrive-menacer6gamecartridge",
+   "title": "Menacer 6-Game Cartridge",
+   "year": 1992,
+   "system": "megadrive",
+   "emulator": "ra-menacer",
+   "names": [
+    "Menacer 6-Game Cartridge",
+    "Menacer 6 Game Cartridge"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "megadrive-whoshotjohnnyrock",
+   "title": "Who Shot Johnny Rock?",
+   "year": 1994,
+   "system": "megadrive",
+   "emulator": "ra-segacd",
+   "names": [
+    "Who Shot Johnny Rock"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "megadrive-maddogmccree",
+   "title": "Mad Dog McCree",
+   "year": 1993,
+   "system": "megadrive",
+   "emulator": "ra-segacd",
+   "names": [
+    "Mad Dog McCree"
+   ],
+   "untested": true,
+   "recoil": "trigger"
+  },
+  {
+   "id": "wii-thehouseofthedeadoverk",
+   "title": "The House of the Dead: Overkill",
+   "year": 2009,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "The House of the Dead - Overkill"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-thehouseofthedead23ret",
+   "title": "The House of the Dead 2 & 3 Return",
+   "year": 2008,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "The House of the Dead 2 & 3 Return"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-residenteviltheumbrell",
+   "title": "Resident Evil: The Umbrella Chronicles",
+   "year": 2007,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Resident Evil - The Umbrella Chronicles"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-residentevilthedarksid",
+   "title": "Resident Evil: The Darkside Chronicles",
+   "year": 2009,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Resident Evil - The Darkside Chronicles"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-deadspaceextraction",
+   "title": "Dead Space: Extraction",
+   "year": 2009,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Dead Space - Extraction"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-gunbladenylamachinegun",
+   "title": "Gunblade NY & LA Machineguns",
+   "year": 2010,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Gunblade NY & LA Machineguns",
+    "Gunblade NY and L.A. Machineguns - Arcade Hits Pack"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-linkscrossbowtraining",
+   "title": "Link's Crossbow Training",
+   "year": 2007,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Link's Crossbow Training"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  },
+  {
+   "id": "wii-wildwestguns",
+   "title": "Wild West Guns",
+   "year": 2008,
+   "system": "wii",
+   "emulator": "dolphin",
+   "names": [
+    "Wild West Guns"
+   ],
+   "untested": true,
+   "recoil": "trigger",
+   "players": 1
+  }
+ ],
+ "updates": [
+  {
+   "id": "namco22",
+   "name": "namco22-decompile",
+   "repo": "spacestate1/namco22-decompile",
+   "asset": "^windows-release-.*\\.zip$",
+   "dir": "PC/namco22-decompile",
+   "mode": "ask",
+   "exe": "TimeCrisis.exe",
+   "keep": [
+    "*.ini",
+    "*.cfg",
+    "*.nv",
+    "*.rec",
+    "*.zip",
+    "save/",
+    "saves/",
+    "nvram/",
+    "roms/",
+    "*.log",
+    "*.txt"
+   ]
+  }
+ ]
+}
