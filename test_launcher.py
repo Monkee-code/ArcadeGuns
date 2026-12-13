@@ -17,11 +17,13 @@ from dataclasses import fields, replace
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 import artwork  # noqa: E402
+import pygame  # noqa: E402
 import crt  # noqa: E402
 import emusetup  # noqa: E402
 import gunlink  # noqa: E402
 import guns  # noqa: E402
 import mods  # noqa: E402
+import steam  # noqa: E402
 import updater  # noqa: E402
 import gun_launcher as gl  # noqa: E402
 
@@ -117,6 +119,13 @@ class GunKeysTests(unittest.TestCase):
         self.k.update(self.b, 1.0)
         self.k.end()
         self.assertEqual(self.sent[-1], (6, False))
+
+    def test_a_key_for_each_player(self):
+        sent = []
+        k = guns.GunKeys({"B": ["1", "2"]}, lambda: True, lambda scan, down: sent.append(scan), ["P1", "P2"])
+        k.update([("down", "P2", guns.GUN_BUTTONS["B"], None)], 0)
+        k.update([("down", "P1", guns.GUN_BUTTONS["B"], None)], 0)
+        self.assertEqual(sent, [guns.SCAN_CODES["2"], guns.SCAN_CODES["1"]])
 
 
 class GunLinkTests(unittest.TestCase):
@@ -246,6 +255,60 @@ class EmulatorSetupTests(unittest.TestCase):
                 out[sec, k.strip()] = v.strip().strip('"')
         return out
 
+    def test_set_keys_leaves_the_sections_alone(self):
+        f = self.d / "a.ini"
+        f.write_text("a = 1\n; a = 5\nb=2\n[x]\na = 3\n", "utf-8")
+        emusetup.set_keys(f, {"a": 9, "c": 4})
+        self.assertEqual(f.read_text("utf-8"), "a = 9\n; a = 5\nb=2\nc = 4\n[x]\na = 3\n")
+
+    def test_hotd3_names_both_guns(self):
+        self.run_setup("hotd3", (P1,))
+        self.assertEqual(self.ini("settings.ini")["", "p1_aim"], "mouse")
+        with mock.patch.object(guns, "product_name", lambda p: ""):
+            self.run_setup("hotd3")
+        ini, names = self.ini("settings.ini"), guns.mouse_names(MICE, lambda p: "")
+        path = dict(zip((P1, P2), emusetup.paths_of([P1, P2], MICE)))
+        self.assertEqual(ini["", "p1_aim"], "raw:" + names[path[P1]])
+        self.assertEqual(ini["", "p2_aim"], "raw:" + names[path[P2]])
+        self.assertEqual(ini["", "p2_trigger"], "mouse:left")
+
+    def test_two_guns_of_one_name_are_numbered_by_path(self):
+        self.assertEqual(guns.mouse_names(["b#VID_2341&PID_8043", "a#VID_2341&PID_8042"], lambda p: "Gun"),
+                         {"a#VID_2341&PID_8042": "Gun", "b#VID_2341&PID_8043": "Gun #2"})
+
+    def test_nicovc2_and_crisis_by_device_path(self):
+        paths = emusetup.paths_of([P1, P2], MICE)
+        self.run_setup("nicovc2")
+        ini = self.ini("settings.ini")
+        self.assertEqual([ini["", "gun_p1"], ini["", "gun_p2"]], [p.lower() for p in paths])
+        (self.d / "games" / "tc3").mkdir(parents=True)
+        self.run_setup("crisis", game="tc3")
+        ini = self.ini("games/tc3/tc3_settings.ini")
+        self.assertEqual(ini["", "seat_two_key"], str(emusetup.crisis_key(paths[1])))
+        self.assertEqual(emusetup.crisis_key("A"), emusetup.crisis_key("a"))
+        self.run_setup("crisis", (P1,), game="tc3")
+        self.assertEqual(self.ini("games/tc3/tc3_settings.ini")["", "seat_two"], "0")
+
+    def test_vampire_night_keeps_its_other_settings(self):
+        f = self.d / ".vpn3" / "profile" / "Vampire-Night-installningar.json"
+        f.parent.mkdir(parents=True)
+        f.write_text('{"difficulty": 3}', "utf-8")
+        self.run_setup("vnight")
+        got = json.loads(f.read_text("utf-8"))
+        self.assertEqual((got["difficulty"], got["player_mode"], got["cabinet_outputs"]), (3, 2, True))
+        self.assertEqual((got["crt"], got["start"]), ("off", -3))  # its own CRT looks are curved: the shots would miss
+
+    def test_vampire_night_before_its_first_start(self):
+        self.run_setup("vnight", (P1,))
+        got = json.loads((self.d / ".vpn3" / "profile" / "Vampire-Night-installningar.json").read_text("utf-8"))
+        self.assertEqual((got["player_mode"], got["direct_fullscreen"], got["free_play"]), (0, True, True))
+
+    def test_set_keys_without_sections(self):
+        f = self.d / "rda.ini"
+        f.write_text("a=1\nb=2\n", encoding="utf-8")
+        emusetup.set_keys(f, {"b": 3, "c": 4}, sep="=")
+        self.assertEqual(f.read_text("utf-8"), "a=1\nb=3\nc=4\n")
+
     def test_set_ini_changes_only_its_keys(self):
         f = self.d / "a.ini"
         f.write_text("; mine\n[ Global ]\nX = 1\nKeep = 2\n[Other]\nX = 9\n", encoding="utf-8")
@@ -357,6 +420,13 @@ class CrtTests(unittest.TestCase):
         self.assertFalse(crt.apply(self.exe, self.rs, self.opts, False, 1440))
         self.assertEqual((self.exe / "opengl32.dll").read_bytes(), b"mesa")
 
+    def test_32_bit_programs_and_folders_below(self):
+        (self.rs / "ReShade32.dll").write_bytes(b"y crosire y")
+        (self.exe / "game").mkdir()
+        self.assertTrue(crt.apply(self.exe, self.rs, {**self.opts, "bits": 32, "dir": "game"}, True, 1440))
+        self.assertEqual((self.exe / "game" / "opengl32.dll").read_bytes(), b"y crosire y")
+        self.assertTrue((self.exe / "game" / "ReShade.ini").is_file())
+
     def test_lines_fit_the_screen(self):
         self.assertEqual([crt.thickness(h, n) for h, n in ((1080, 240), (1440, 480), (2160, 240), (720, 480))],
                          [4, 3, 9, 2])
@@ -366,8 +436,10 @@ class CrtTests(unittest.TestCase):
         for g in cfg.games:
             for vid, _, e in gl.game_versions(g, cfg.emulators):
                 if e.emulator or e.exe:
-                    self.assertEqual(bool(gl.crt_of(e, cfg.emulators).get("lines")), e.emulator != "dolphin",
-                                     f"{g.id} {vid}")
+                    # Wii games and the ports that draw with Vulkan, where ReShade can't go without an install,
+                    # say {"lines": 0} themselves
+                    self.assertEqual(bool(gl.crt_of(e, cfg.emulators).get("lines")),
+                                     e.emulator != "dolphin" and e.crt != {"lines": 0}, f"{g.id} {vid}")
 
 
 class GunSetupTests(unittest.TestCase):
@@ -545,10 +617,69 @@ class RunningTests(unittest.TestCase):
         self.assertEqual(self.app.state, "browse")
 
 
+class SteamTests(unittest.TestCase):
+    def test_the_banner_of_its_page(self):
+        art = Path(tempfile.mkdtemp())
+        jpg = art / "x.jpg"
+        pygame.image.save(pygame.Surface((46, 21)), str(jpg))
+        pages = {steam.DETAILS.format(5): b'{"5": {"data": {"header_image": "https://x/h.jpg"}}}',
+                 "https://x/h.jpg": jpg.read_bytes()}
+        out = artwork.download_steam(art, "steam-5", 5, pages.get)
+        self.assertEqual(pygame.image.load(str(out)).get_size(), (46, 21))
+        self.assertIsNone(artwork.download_steam(art, "steam-6", 6, pages.get))
+
+    def setUp(self):
+        self.steam = Path(tempfile.mkdtemp())
+        lib = self.steam / "lib"
+        (self.steam / "steamapps").mkdir()
+        (lib / "steamapps" / "common" / "My Game").mkdir(parents=True)
+        (self.steam / "steam.exe").write_bytes(b"")
+        path = str(lib).replace("\\", "\\\\")
+        (self.steam / "steamapps" / "libraryfolders.vdf").write_text(f'"0" {{ "path" "{path}" }}', "utf-8")
+        self.manifest = lib / "steamapps" / "appmanifest_5.acf"
+        self.manifest.write_text('"installdir"  "My Game"\n"StateFlags"  "4"', "utf-8")
+        self.folder = lib / "steamapps" / "common" / "My Game"
+
+    def test_found_in_any_library_once_complete(self):
+        self.assertEqual(steam.game_dir(5, self.steam), self.folder)
+        self.assertIsNone(steam.game_dir(6, self.steam))
+        self.manifest.write_text('"installdir"  "My Game"\n"StateFlags"  "1026"', "utf-8")  # still downloading
+        self.assertIsNone(steam.game_dir(5, self.steam))
+
+    def test_plan_is_the_game_or_its_page(self):
+        with mock.patch.object(steam, "steam_dir", lambda: self.steam):
+            self.assertTrue(gl.plan_launch(game(steam=5), {}).ready)
+            plan = gl.plan_launch(game(steam=6), {})
+        self.assertFalse(plan.ready)
+        self.assertEqual(plan.url, "https://store.steampowered.com/app/6/")
+
+    def test_runs_until_nothing_of_it_is_left(self):
+        t, pids, cmds = [0.0], [], []
+        run = steam.SteamRun(5, self.folder, self.steam, lambda d: list(pids), lambda: t[0], lambda c, cwd: cmds.append(c))
+        self.assertEqual(cmds[0][1:], ["-applaunch", "5"])
+
+        def at(s):
+            t[0] = s
+            return run.poll()
+        self.assertIsNone(at(60))  # Steam is still starting
+        pids[:] = [42]
+        self.assertIsNone(at(62))
+        self.assertEqual(run.pid, 42)
+        pids.clear()
+        self.assertIsNone(at(64))
+        self.assertEqual(at(66), 0)
+
+    def test_gives_up_when_steam_never_starts_it(self):
+        t = [0.0]
+        run = steam.SteamRun(5, self.folder, self.steam, lambda d: [], lambda: t[0], lambda c, cwd: None)
+        t[0] = steam.SteamRun.START + 1
+        self.assertEqual(run.poll(), 0)
+
+
 class VersionTests(unittest.TestCase):
     """Each way to play a game says its own; nothing carries over from the entry it belongs to."""
 
-    OWN = dict(names=["X"], untested=True, setup={"gun": "Justifier"}, keys={"B": "5"}, crt={"lines": 1}, extra_args=["-x"], note="n",
+    OWN = dict(names=["X"], untested=True, setup={"gun": "Justifier"}, keys={"B": "5"}, crt={"lines": 1}, extra_args=["-x"], note="n", steam=5,
                recoil="signal", feedback={"kind": "network"}, gun={"aspect": "4:3"}, controls="c", players=1,
                roms=[{"file": "a"}], multiplayer={"local": "2"})
     PORT_ONLY = dict(emulator="mame", rom="r", args=["-a"], cwd="c", url="u", source="s", builds={"b": {}})
@@ -609,7 +740,11 @@ class VersionTests(unittest.TestCase):
                 modes = gl.gun_modes(e, cfg.emulators)
                 self.assertEqual(len(gunlink.mode_commands(modes)), len(modes), at)
                 for b, k in gl.gun_keys(e, cfg.emulators).items():
-                    self.assertTrue(b in guns.GUN_BUTTONS and k in guns.SCAN_CODES, at)
+                    self.assertIn(b, guns.GUN_BUTTONS, at)
+                    for x in k if isinstance(k, list) else [k]:
+                        self.assertIn(x, guns.SCAN_CODES, at)
+                kind = (e.setup or {}).get("kind")
+                self.assertTrue(not kind or kind in emusetup.SETUPS, at)
                 gl.plan_launch(e, cfg.emulators)  # never raises
 
 

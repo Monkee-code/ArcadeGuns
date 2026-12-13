@@ -34,6 +34,7 @@ import emusetup  # noqa: E402
 import gunlink  # noqa: E402
 import guns  # noqa: E402
 import mods  # noqa: E402
+import steam  # noqa: E402
 import updater  # noqa: E402
 
 # The launcher's folder: next to the exe when it's packaged (PyInstaller), else next to this file. Every
@@ -100,6 +101,7 @@ class Game:
     args: list | None = None
     extra_args: list | None = None  # added after the emulator's args
     cwd: str | None = None
+    steam: int | None = None  # its Steam app id: started by Steam when installed, else its store page opens
     recoil: str | None = None  # a RECOIL_LABELS key: what makes the gun kick
     feedback: dict | None = None  # the game's recoil signal: {"kind": "windows"|"network", "port", "signals": {name: player}}
     setup: dict | None = None  # this game's own choices for its emulator's gun setup, e.g. {"gun": "Justifier"}
@@ -271,7 +273,7 @@ def with_build(game: Game, emu_id: str | None) -> Game:
 
 
 MAIN = "main"
-_PORT_RESETS = dict(emulator=None, rom=None, names=None, untested=False, setup=None, keys=None, crt=None,
+_PORT_RESETS = dict(emulator=None, rom=None, names=None, untested=False, setup=None, keys=None, crt=None, steam=None,
                     args=None, extra_args=None, cwd=None, note="", url=None, source=None,
                     recoil=None, feedback=None, gun=None, controls="", players=None, builds=None, roms=None)
 
@@ -307,6 +309,8 @@ def game_versions(game: Game, emulators: dict) -> list:
     """[(id, label, game as that version runs)]: the entry itself, its emulator's alternatives, its 'versions'."""
     if game.version_label:
         label = game.version_label
+    elif game.steam:
+        label = "Steam"
     elif game.emulator:
         e = emulators.get(game.emulator, {})
         label = e.get("short", e.get("name", game.emulator))
@@ -320,7 +324,7 @@ def game_versions(game: Game, emulators: dict) -> list:
         # each version says its own
         base = replace(game, versions=None, multiplayer=None, roms=None, recoil=None, feedback=None, gun=None,
                        controls="", players=None, note="", extra_args=None, names=None, untested=False,
-                       setup=None, keys=None, crt=None)
+                       setup=None, keys=None, crt=None, steam=None)
         if "exe" in v and "emulator" not in v:  # a port: nothing of the emulator's carries over
             base = replace(base, **_PORT_RESETS)
         elif "emulator" in v:  # an emulator: nothing of the port's carries over, its exe least of all
@@ -350,6 +354,10 @@ def feedback_of(g: Game, emulators: dict) -> dict | None:
     if g.recoil not in ("signal", "untested"):
         return None
     return g.feedback or (emulators.get(g.emulator, {}).get("feedback") if g.emulator else None) or {"kind": "windows"}
+
+
+def plan_url(g: Game) -> str | None:
+    return steam.STORE.format(g.steam) if g.steam else g.url
 
 
 def show_path(p: Path) -> str:
@@ -412,6 +420,11 @@ def find_named(names: list, romdirs: list, exts: list) -> Path | None:
 
 def plan_launch(game: Game, emulators: dict) -> LaunchPlan:
     emu = None
+    if game.steam:
+        page = steam.STORE.format(game.steam)
+        folder = steam.game_dir(game.steam, steam.steam_dir())
+        return LaunchPlan(["steam"], folder, None, page) if folder else \
+            LaunchPlan(None, None, "Not on this PC: shoot it to open its Steam page", page)
     if game.emulator:
         emu = emulators.get(game.emulator)
         if emu is None:
@@ -474,7 +487,10 @@ def plan_launch(game: Game, emulators: dict) -> LaunchPlan:
     return LaunchPlan([str(exe_path), *args], cwd, None, game.url, fixups, optional=optional, needs=needs)
 
 
-def kill_tree(proc: subprocess.Popen) -> None:
+def kill_tree(proc) -> None:
+    if isinstance(proc, steam.SteamRun):
+        proc.close()
+        return
     if proc.poll() is not None:
         return
     if os.name == "nt":
@@ -1276,7 +1292,8 @@ class App:
             if plan.url:
                 webbrowser.open(plan.url)
                 self.toast(f"{plan.problem} (its project page is open in your browser)" if plan.missing
-                           else f"Opened {game.title}'s project page in your browser")
+                           else f"Opened {game.title}'s {'Steam' if self.effective(game).steam else 'project'} page "
+                                "in your browser")
             else:
                 self.toast(plan.problem or "Can't start this game")
             return
@@ -1291,7 +1308,8 @@ class App:
         try:
             if os.name == "nt":  # the launcher has the focus now: let the game take it
                 ctypes.windll.user32.AllowSetForegroundWindow(-1)
-            self.proc = subprocess.Popen(cmd, cwd=str(plan.cwd))
+            self.proc = (steam.SteamRun(eg.steam, plan.cwd, steam.steam_dir()) if eg.steam
+                         else subprocess.Popen(cmd, cwd=str(plan.cwd)))
         except OSError as e:
             self.end_session()
             self.toast(f"Couldn't start {game.title}: {e}")
@@ -1299,7 +1317,8 @@ class App:
         self.running_game = game
         pid = self.proc.pid
         self.guns.take_events()  # the shot that started it
-        self.gun_keys = guns.GunKeys(gun_keys(eg, self.config.emulators), lambda: artwork.in_front(pid))
+        self.gun_keys = guns.GunKeys(gun_keys(eg, self.config.emulators), lambda: artwork.in_front(self.proc.pid if eg.steam else pid),
+                                     players=self.players)
         self.combo_held = 0.0
         self.state = "running"
         self.set_window_visible(False)
@@ -1317,9 +1336,10 @@ class App:
                           self.screen_height())
             except OSError as e:  # e.g. the DLL is still in use: the game still starts
                 log(f"{eg.id}: couldn't set the CRT filter: {e}")
-        if emu.get("setup"):
+        kind = emu.get("setup") or (eg.setup or {}).get("kind")  # a port's own setup is in the game's entry
+        if kind and exe:
             try:
-                extra = emusetup.prepare(emu["setup"], resolve_path(emu["exe"], APP_DIR).parent, self.players, self.mice,
+                extra = emusetup.prepare(kind, resolve_path(exe, APP_DIR).parent, self.players, self.mice,
                                          {**(emu.get("setup_options") or {}), **(eg.setup or {}),
                                           "crt": bool(self.crt and look.get("lines"))})
             except OSError as e:
@@ -1658,9 +1678,9 @@ class App:
                     items.append((f"Install {src.name}", lambda: self.start_install(src)))
             if src and src.mods and updater.is_installed(src, APP_DIR):
                 items += self.mod_items(src)
-            url = eg.url or (self.config.emulators.get(eg.emulator, {}).get("url") if eg.emulator else None)
+            url = plan_url(eg) or (self.config.emulators.get(eg.emulator, {}).get("url") if eg.emulator else None)
             if url:
-                items.append(("Open its project page", lambda: self.open_page(url)))
+                items.append(("Open its Steam page" if eg.steam else "Open its project page", lambda: self.open_page(url)))
         items += [("Gun check: aim, recoil and rumble", self.start_check),
                   (f"Recoil: {RECOIL_MODES[self.recoil_mode]}", self.cycle_recoil),
                   (f"Rumble: {'on' if self.rumble else 'off'}", self.toggle_rumble),
@@ -1669,7 +1689,7 @@ class App:
         if self.available:
             items.append((f"Install all updates ({len(self.available)})", self.install_all))
         items += [
-            ("Download pictures (libretro)", self.download_pictures),
+            ("Download pictures (libretro, Steam)", self.download_pictures),
             ("Capture this game's title screen", lambda: self.start_capture([g] if g else [])),
             ("Capture missing title screens", self.capture_missing),
             (f"View: {self.view}", self.toggle_view),
@@ -1787,15 +1807,16 @@ class App:
     def download_pictures(self):
         if self.busy():
             return
-        games = [g for g in self.config.games if g.libretro]
+        games = [g for g in self.config.games if g.libretro or g.steam]
 
         def work(status):
             got = 0
             for i, g in enumerate(games):
                 status(f"Pictures: {g.title}", i / max(1, len(games)))
-                if artwork.download_libretro(ART_DIR, g.id, g.libretro):
+                if artwork.download_steam(ART_DIR, g.id, g.steam) if g.steam else \
+                        artwork.download_libretro(ART_DIR, g.id, g.libretro):
                     got += 1
-            return (f"Downloaded {got} pictures from libretro" +
+            return (f"Downloaded {got} pictures" +
                     (f" ({len(games) - got} not found)" if got < len(games) else "") +
                     ". Capture title screens for the rest")
 
@@ -1806,7 +1827,7 @@ class App:
         missing = []
         for g in self.config.games:
             art = artwork.find_art(ART_DIR, g.id)
-            if art is None or art.parent.name == "libretro":
+            if not g.steam and (art is None or art.parent.name == "libretro"):
                 missing.append(g)
         self.start_capture(missing)
 
@@ -2190,6 +2211,8 @@ class App:
             status, c = f"Not installed: Menu > Install {src.name}", AMBER
         elif plan and plan.missing:
             status, c = plan.problem, RED
+        elif plan and g.steam:
+            status, c = plan.problem, AMBER
         elif plan and plan.url:
             status, c = "Not installed yet: shoot it to open its project page", AMBER
         else:
@@ -2209,8 +2232,8 @@ class App:
             lines.append((1, g.controls, DIM))
         if g.untested and plan and plan.ready:
             lines.append((0, "Not tried yet: its file came after the launcher was set up", AMBER))
-        if g.note:
-            lines.append((5, g.note, FAINT))
+        if g.note:  # for a Steam game it says whether it is out and what its page says about light guns
+            lines.append((3 if g.steam else 5, g.note, DIM if g.steam else FAINT))
         short = self.config.emulators.get(g.emulator, {}).get("caution_short") if g.emulator else None
         if short:
             lines.append((2, short, AMBER))

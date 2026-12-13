@@ -382,14 +382,15 @@ def send_key(scan: int, down: bool):
 class GunKeys:
     """For a game that takes its coins from the keyboard only: a gun's button presses the key for it.
 
-    keys: {"B": "5"}. in_front() says whether the game has the focus; nothing is pressed when it hasn't, so no
+    keys: {"B": "5"}, or {"B": ["1", "2"]} for a key per player. in_front() says whether the game has the focus; nothing is pressed when it hasn't, so no
     other program is ever typed into."""
 
     HOLD = 0.1  # long enough for a game that looks at its keys once a frame
 
-    def __init__(self, keys: dict | None, in_front, send=send_key):
-        self.keys = {GUN_BUTTONS[b]: SCAN_CODES[k] for b, k in (keys or {}).items()
-                     if b in GUN_BUTTONS and k in SCAN_CODES}
+    def __init__(self, keys: dict | None, in_front, send=send_key, players: list | None = None):
+        self.keys = {GUN_BUTTONS[b]: [SCAN_CODES[x] for x in (k if isinstance(k, list) else [k]) if x in SCAN_CODES]
+                     for b, k in (keys or {}).items() if b in GUN_BUTTONS}
+        self.players = players or []  # device ids, player 1 first
         self.in_front, self.send = in_front, send
         self.down: dict[int, float] = {}  # scan code -> when to let go
 
@@ -397,8 +398,10 @@ class GunKeys:
         for scan, until in list(self.down.items()):
             if now >= until:
                 self.release(scan)
-        for _, _, what, _ in events:
-            scan = self.keys.get(what)
+        for _, gun, what, _ in events:
+            scans = self.keys.get(what)
+            n = self.players.index(gun) if gun in self.players else 0
+            scan = scans[min(n, len(scans) - 1)] if scans else None
             if scan and scan not in self.down and self.in_front():
                 self.send(scan, True)
                 self.down[scan] = now + self.HOLD
@@ -445,6 +448,34 @@ def list_mice() -> list[str]:
             continue
         if "root#rdp_" not in buf.value.lower():
             out.append(buf.value)
+    return out
+
+
+def product_name(path: str) -> str:
+    """The name a mouse gives itself over USB, or ""."""
+    if os.name != "nt":
+        return ""
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateFileW.restype = ctypes.c_void_p
+    h = k32.CreateFileW(path, 0, 3, None, 3, 0, None)  # only to ask: neither read nor write
+    if h in (None, ctypes.c_void_p(-1).value):
+        return ""
+    buf = ctypes.create_unicode_buffer(128)
+    try:
+        return buf.value if ctypes.WinDLL("hid").HidD_GetProductString(ctypes.c_void_p(h), buf, 256) else ""
+    finally:
+        k32.CloseHandle(ctypes.c_void_p(h))
+
+
+def mouse_names(paths: list[str], product=product_name) -> dict[str, str]:
+    """{device path: name} the way hotd3-recomp names them: the USB product name, "#2" for a second of the same."""
+    out, seen = {}, {}
+    for p in sorted(p for p in paths if "RDP_MOU" not in p.upper() and "ROOT#" not in p.upper()):
+        m = re.search(r"VID_[0-9A-F]{4}&PID_[0-9A-F]{4}", p.upper())
+        name = product(p) or (f"Mouse ({m.group(0)})" if m else "Mouse")
+        name = name.rstrip(" ")
+        seen[name] = seen.get(name, 0) + 1
+        out[p] = name if seen[name] == 1 else f"{name} #{seen[name]}"
     return out
 
 

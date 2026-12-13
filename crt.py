@@ -26,11 +26,13 @@ def _is_reshade(dll: Path) -> bool:
 
 
 def apply(exe_dir: Path, reshade: Path, opts: dict | None, on: bool, screen_height: int) -> bool:
-    """opts: {"dll": "opengl32.dll", "lines": 240}. Returns whether the filter will be there."""
+    """opts: {"dll": "opengl32.dll", "lines": 240}, with "bits": 32 for a 32-bit program and "dir" when the program
+    that draws is in a folder below. Returns whether the filter will be there."""
     dll_name = (opts or {}).get("dll")
     if not dll_name:
         return False
-    dll, ours = exe_dir / dll_name, reshade / "ReShade64.dll"
+    exe_dir = exe_dir / opts.get("dir", "")
+    dll, ours = exe_dir / dll_name, reshade / f"ReShade{opts.get('bits', 64)}.dll"
     if dll.exists() and not _is_reshade(dll):
         return False
     if not on or not opts.get("lines") or not ours.is_file():

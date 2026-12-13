@@ -26,10 +26,12 @@ fires the recoil and the rumble.
   Windows reorders them after a replug, so this is written again each time (`emusetup.py`).
 - It changes a gun's mode only where the game needs it, over the gun's serial port, and puts it back afterwards:
   4:3 for MAME, off-screen as a button for Supermodel. Nothing is saved in the gun.
-- It passes on the game's own recoil signal where there is one (MAME's outputs, the namco22 ports). Until that signal
+- It passes on the game's own recoil signal where there is one (MAME's outputs, the namco22 ports, the House of the
+  Dead III, Virtua Cop 2 and Vampire Night ports). Until that signal
   comes, and in every other game, the gun kicks on each trigger pull as usual.
 - It puts CRT-Royale over games from the CRT era, always flat, because a curved picture would put every shot off.
-  **Menu > CRT filter** turns it off. Wii games go without.
+  **Menu > CRT filter** turns it off and on for every game; it counts from the next start. Wii games go without, and
+  so do the ports that draw with Vulkan (Virtua Cop 2, the Crisis Launcher games): ReShade needs an install there.
 - In games that take coins only from the keyboard, B presses that key, only while the game is in front.
 
 ## A controller beside the gun
@@ -48,6 +50,16 @@ Close the GUN4IR GUI first: only one program can use the gun's serial port.
 | Supermodel, Flycast, RetroArch, DuckStation | 2 | on each shot |
 | PCSX2, Dolphin | 1 (they read one pointer only) | on each shot |
 | namco22 ports | 1 | Time Crisis II and Crisis Zone: the game's signal |
+| PC ports | 1 or 2, by port: the details say | the game's signal in House of the Dead III, Virtua Cop 2 and Vampire Night |
+
+A game with a PC port keeps its emulator as the version that starts; **Menu > Version** picks the port
+(House of the Dead III and Vampire Night start their port). `Docs\PC-PORTS.md` lists them.
+
+## Steam
+
+The **Steam** tab holds light-gun games sold on Steam. One that isn't on this PC opens its Steam page when you shoot
+it; one Steam has installed starts through Steam, and the launcher comes back when the game closes. Nothing is bought,
+installed or changed in Steam. **Menu > Download pictures** fetches their banners.
 
 ## The folder
 

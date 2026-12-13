@@ -62,6 +62,11 @@
    "id": "wii",
    "name": "Wii",
    "color": "#45a5c9"
+  },
+  {
+   "id": "steam",
+   "name": "Steam",
+   "color": "#2a5a86"
   }
  ],
  "emulators": {
@@ -564,6 +569,26 @@
      "recoil": "trigger",
      "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
      "players": 1
+    },
+    {
+     "id": "crisis",
+     "label": "PC port (Crisis Launcher)",
+     "exe": "PC/CrisisLauncher/CrisisLauncher.exe",
+     "args": [
+      "--run",
+      "tc2"
+     ],
+     "url": "https://github.com/projectedan/CrisisLauncher",
+     "recoil": "trigger",
+     "players": 2,
+     "setup": {
+      "kind": "crisis",
+      "game": "tc2"
+     },
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: start. F1: its settings"
     }
    ]
   },
@@ -612,6 +637,26 @@
      "recoil": "trigger",
      "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: coin and start",
      "players": 1
+    },
+    {
+     "id": "crisis",
+     "label": "PC port (Crisis Launcher)",
+     "exe": "PC/CrisisLauncher/CrisisLauncher.exe",
+     "args": [
+      "--run",
+      "cz"
+     ],
+     "url": "https://github.com/projectedan/CrisisLauncher",
+     "recoil": "trigger",
+     "players": 2,
+     "setup": {
+      "kind": "crisis",
+      "game": "cz"
+     },
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: start. F1: its settings"
     }
    ]
   },
@@ -666,10 +711,29 @@
    "title": "The House of the Dead III",
    "year": 2002,
    "system": "arcade",
-   "recoil": "untested",
    "url": "https://github.com/Kerubu/hotd3-recomp",
-   "note": "Needs gdx-0001.chd and the HOTD3 recompilation: not set up yet.",
-   "version_label": "Arcade"
+   "exe": "PC/HOTD3/HouseOfTheDead3-recomp.exe",
+   "args": [
+    "--no-launcher"
+   ],
+   "recoil": "signal",
+   "players": 2,
+   "setup": {
+    "kind": "hotd3"
+   },
+   "feedback": {
+    "kind": "network",
+    "signals": {
+     "P1_CtmRecoil": 1,
+     "P2_CtmRecoil": 2
+    }
+   },
+   "crt": {
+    "dll": "opengl32.dll",
+    "lines": 480
+   },
+   "controls": "Reload: shoot off-screen, or the pedal (A). B: start",
+   "version_label": "hotd3-recomp"
   },
   {
    "id": "vcop",
@@ -704,6 +768,35 @@
    "recoil": "trigger",
    "controls": "Reload: shoot off-screen, or the pedal (A). B: coin and start",
    "versions": [
+    {
+     "id": "nicovc2",
+     "label": "PC port (Nico VC2)",
+     "exe": "PC/NicoVC2/VirtuaCop2.exe",
+     "args": [],
+     "url": "https://github.com/snicolast/nicovc2",
+     "recoil": "signal",
+     "players": 2,
+     "setup": {
+      "kind": "nicovc2"
+     },
+     "feedback": {
+      "kind": "network",
+      "signals": {
+       "P1_CtmRecoil": 1,
+       "P2_CtmRecoil": 2
+      }
+     },
+     "keys": {
+      "B": [
+       "1",
+       "2"
+      ]
+     },
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Reload: shoot off-screen. B: start"
+    },
     {
      "id": "saturn",
      "label": "Saturn",
@@ -759,6 +852,26 @@
       "Point Blank"
      ],
      "recoil": "trigger"
+    },
+    {
+     "id": "recomp",
+     "label": "PC port (point-blank-recompiled)",
+     "exe": "PC/PointBlank/PointBlank_Recompiled.exe",
+     "args": [
+      "--no-launcher",
+      "--bios",
+      "{launcher_dir}/BIOS/SCPH1001.bin",
+      "--disc",
+      "{launcher_dir}/ROMs/psx/Point Blank (USA)/Point Blank (USA).cue"
+     ],
+     "url": "https://github.com/TekRantGaming/point-blank-recompiled",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "dll": "opengl32.dll",
+      "lines": 240
+     },
+     "controls": "Player 2 needs a controller"
     }
    ],
    "version_label": "Arcade"
@@ -933,6 +1046,40 @@
     {
      "file": "../../ROMs/mame/carnevil/carnevil.chd",
      "what": "the game's hard disk or disc image"
+    }
+   ],
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (carnevil-recomp)",
+     "exe": "PC/CarnEvil/carnevil.exe",
+     "args": [
+      "--raw",
+      "carnevil.raw",
+      "--mice",
+      "--crosshair",
+      "0",
+      "--dips",
+      "fffe",
+      "--adjust",
+      "0=1",
+      "--fullscreen"
+     ],
+     "url": "https://github.com/carnevil-recomp/carnevil-recomp",
+     "recoil": "trigger",
+     "players": 2,
+     "keys": {
+      "B": [
+       "1",
+       "2"
+      ]
+     },
+     "crt": {
+      "dll": "opengl32.dll",
+      "lines": 256,
+      "bits": 32
+     },
+     "controls": "Reload: shoot off-screen, or the pedal (A). B: start and pump"
     }
    ],
    "version_label": "Arcade",
@@ -1167,9 +1314,7 @@
    "title": "Vampire Night",
    "year": 2000,
    "system": "arcade",
-   "recoil": "untested",
    "url": "https://github.com/davidptrssvea/Vampire-Night-Recomp",
-   "note": "Needs vpn1cd0.chd and the recompilation: not set up yet.",
    "versions": [
     {
      "id": "ps2",
@@ -1182,7 +1327,27 @@
      "players": 1
     }
    ],
-   "version_label": "Arcade"
+   "exe": "PC/VampireNight/Vampire Night Recomp - Direct Play.exe",
+   "args": [],
+   "recoil": "untested",
+   "players": 2,
+   "setup": {
+    "kind": "vnight"
+   },
+   "feedback": {
+    "kind": "network",
+    "signals": {
+     "P1_GunRecoil": 1,
+     "P2_GunRecoil": 2
+    }
+   },
+   "crt": {
+    "dll": "dxgi.dll",
+    "lines": 448,
+    "dir": ".vpn3/launcher/tools"
+   },
+   "controls": "Reload: shoot off-screen. B: start. Two guns: each shoots once when it asks",
+   "version_label": "Vampire-Night-Recomp"
   },
   {
    "id": "ghostsqu",
@@ -1195,6 +1360,25 @@
     "Ghost Squad"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/GhostSquad/ghostsquad.exe",
+     "args": [],
+     "url": "https://github.com/darkuni/ghost-squad-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "lines": 0
+     },
+     "keys": {
+      "B": "Enter"
+     },
+     "controls": "Reload: shoot off-screen. A: action. B: start, shot selector",
+     "note": "Unfinished port: the Wii version in Dolphin is the safe choice."
+    }
+   ],
    "players": 1
   },
   {
@@ -1337,6 +1521,28 @@
     "Elemental Gearbolt"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/ElementalGearbolt/build-release/elemental_gearbolt.exe",
+     "args": [
+      "--no-launcher",
+      "--bios",
+      "{launcher_dir}/BIOS/SCPH1001.bin",
+      "--disc",
+      "{launcher_dir}/ROMs/psx/Elemental Gearbolt (USA)/Elemental Gearbolt (USA).cue"
+     ],
+     "url": "https://github.com/alexbeavs-ps1-ports/elemental-gearbolt-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "dll": "opengl32.dll",
+      "lines": 240
+     },
+     "controls": "B: start"
+    }
+   ],
    "setup": {
     "gun": "Justifier"
    }
@@ -1361,6 +1567,27 @@
      ],
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
+    },
+    {
+     "id": "recomp",
+     "label": "PC port (controller only)",
+     "exe": "PC/DieHardTrilogy/build-release/Die_Hard_Trilogy_Recompiled.exe",
+     "args": [
+      "--no-launcher",
+      "--bios",
+      "{launcher_dir}/BIOS/SCPH1001.bin",
+      "--disc",
+      "{launcher_dir}/ROMs/psx/Die Hard Trilogy (USA) (Rev 1)/Die Hard Trilogy (USA) (Rev 1).cue"
+     ],
+     "url": "https://github.com/alexbeavs-ps1-ports/die-hard-trilogy-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "dll": "opengl32.dll",
+      "lines": 240
+     },
+     "controls": "Played with a controller",
+     "note": "This port has no light-gun support yet: use the other versions for the gun."
     }
    ],
    "setup": {
@@ -1433,6 +1660,28 @@
     "Time Crisis 3"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "crisis",
+     "label": "PC port (Crisis Launcher)",
+     "exe": "PC/CrisisLauncher/CrisisLauncher.exe",
+     "args": [
+      "--run",
+      "tc3"
+     ],
+     "url": "https://github.com/projectedan/CrisisLauncher",
+     "recoil": "trigger",
+     "players": 2,
+     "setup": {
+      "kind": "crisis",
+      "game": "tc3"
+     },
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Pedal (or A): come out of cover. Let go to hide and reload. B: start. F1: its settings"
+    }
+   ],
    "players": 1
   },
   {
@@ -1445,6 +1694,30 @@
     "Resident Evil - Dead Aim"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "port",
+     "label": "PC port (alpha)",
+     "exe": "PC/DeadAim/bin/rda_jogo.exe",
+     "args": [],
+     "url": "https://github.com/haaisexyz/dead-aim-pc-port-public",
+     "recoil": "trigger",
+     "players": 1,
+     "cwd": "PC/DeadAim",
+     "crt": {
+      "dll": "dxgi.dll",
+      "lines": 448
+     },
+     "roms": [
+      {
+       "file": "../../../ROMs/ps2/Resident Evil - Dead Aim (USA)/Resident Evil - Dead Aim (USA).iso",
+       "what": "your disc"
+      }
+     ],
+     "controls": "Trigger: shoot. A: A. B: B. Walk with a controller. F1: its settings",
+     "note": "Its light-gun mode is experimental."
+    }
+   ],
    "players": 1
   },
   {
@@ -1677,6 +1950,21 @@
     "The House of the Dead - Overkill"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/HOTDOverkill/hotdoverkill.exe",
+     "args": [],
+     "url": "https://github.com/darkuni/house-of-the-dead-overkill-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Trigger: shoot. B: reload. Title screen: trigger and A together"
+    }
+   ],
    "players": 1
   },
   {
@@ -1701,6 +1989,21 @@
     "Resident Evil - The Umbrella Chronicles"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/UmbrellaChronicles/uc.exe",
+     "args": [],
+     "url": "https://github.com/solleo95/reuc-recomp",
+     "recoil": "trigger",
+     "players": 2,
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Reload: shoot off-screen. A: action. B: next weapon. Player 2: press a button in a menu"
+    }
+   ],
    "players": 1
   },
   {
@@ -1713,6 +2016,21 @@
     "Resident Evil - The Darkside Chronicles"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/DarksideChronicles/darksidechronicles.exe",
+     "args": [],
+     "url": "https://github.com/darkuni/resident-evil-darkside-chronicles-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Trigger: shoot. A: action. B: reload, knife"
+    }
+   ],
    "players": 1
   },
   {
@@ -1725,6 +2043,25 @@
     "Dead Space - Extraction"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/DeadSpaceExtraction/DSE.exe",
+     "args": [],
+     "url": "https://github.com/Piscacho/Dead-Space-Extraction-PC",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "lines": 0
+     },
+     "keys": {
+      "B": "Enter"
+     },
+     "controls": "Trigger: shoot. A: action. B: pause. Reload and melee: a controller helps",
+     "note": "Beta port."
+    }
+   ],
    "players": 1
   },
   {
@@ -1738,6 +2075,22 @@
     "Gunblade NY and L.A. Machineguns - Arcade Hits Pack"
    ],
    "recoil": "trigger",
+   "versions": [
+    {
+     "id": "recomp",
+     "label": "PC port (recompilation)",
+     "exe": "PC/Gunblade/gunblade.exe",
+     "args": [],
+     "url": "https://github.com/darkuni/gunblade-recomp",
+     "recoil": "trigger",
+     "players": 1,
+     "crt": {
+      "lines": 0
+     },
+     "controls": "Reload: shoot off-screen. A: start",
+     "note": "Unfinished port: its missions stop at the briefing. Play it in Dolphin."
+    }
+   ],
    "players": 1
   },
   {
@@ -1763,6 +2116,168 @@
    ],
    "recoil": "trigger",
    "players": 1
+  },
+  {
+   "id": "steam-3102290",
+   "title": "Big Buck Hunter: Ultimate Trophy",
+   "year": 2025,
+   "system": "steam",
+   "steam": 3102290,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "hunting in turns or together"
+   },
+   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+  },
+  {
+   "id": "steam-5503390",
+   "title": "Blamcon's Light Gun Arcade",
+   "system": "steam",
+   "steam": 5503390,
+   "recoil": "trigger",
+   "players": 2,
+   "multiplayer": {
+    "local": "co-op with two light guns"
+   },
+   "note": "Not out yet. Made for PC light guns. Its recoil sync is for Blamcon's own guns."
+  },
+  {
+   "id": "steam-5505970",
+   "title": "Blamcon's Light Gun Madness",
+   "year": 2026,
+   "system": "steam",
+   "steam": 5505970,
+   "recoil": "trigger",
+   "players": 2,
+   "multiplayer": {
+    "local": "2 to 4 light guns against each other"
+   },
+   "note": "Made for PC light guns."
+  },
+  {
+   "id": "steam-305380",
+   "title": "Blue Estate The Game",
+   "year": 2015,
+   "system": "steam",
+   "steam": 305380,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Its page says it works with light guns."
+  },
+  {
+   "id": "steam-4524030",
+   "title": "Bulletball",
+   "year": 2026,
+   "system": "steam",
+   "steam": 4524030,
+   "recoil": "trigger",
+   "players": 2,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Made for light guns: its page says it was tried with all the leading brands."
+  },
+  {
+   "id": "steam-1302230",
+   "title": "Dead Containment",
+   "year": 2022,
+   "system": "steam",
+   "steam": 1302230,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "online": "co-op"
+   },
+   "note": "Supports light guns."
+  },
+  {
+   "id": "steam-5161590",
+   "title": "Deadly Force",
+   "year": 2026,
+   "system": "steam",
+   "steam": 5161590,
+   "recoil": "trigger",
+   "players": 1,
+   "note": "Free. Its page recommends a light gun that works as a mouse."
+  },
+  {
+   "id": "steam-3376690",
+   "title": "The House of the Dead 2: Remake",
+   "year": 2025,
+   "system": "steam",
+   "steam": 3376690,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+  },
+  {
+   "id": "steam-1694600",
+   "title": "The House of the Dead: Remake",
+   "year": 2022,
+   "system": "steam",
+   "steam": 1694600,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+  },
+  {
+   "id": "steam-452860",
+   "title": "Mad Bullets",
+   "year": 2016,
+   "system": "steam",
+   "steam": 452860,
+   "recoil": "trigger",
+   "players": 1,
+   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+  },
+  {
+   "id": "steam-5622290",
+   "title": "Put 'Em Down: Light Gun Havoc",
+   "system": "steam",
+   "steam": 5622290,
+   "recoil": "trigger",
+   "players": 2,
+   "multiplayer": {
+    "local": "1 to 4 players, each with a gun",
+    "online": "co-op"
+   },
+   "note": "Not out yet. Supports every gun that works as a mouse, with recoil."
+  },
+  {
+   "id": "steam-4685520",
+   "title": "Railbreak DX",
+   "year": 2026,
+   "system": "steam",
+   "steam": 4685520,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+  },
+  {
+   "id": "steam-1494100",
+   "title": "Virtual Soldiers",
+   "year": 2021,
+   "system": "steam",
+   "steam": 1494100,
+   "recoil": "trigger",
+   "players": 1,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Works with light guns, its page says."
   }
  ],
  "updates": [

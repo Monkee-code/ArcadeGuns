@@ -6,11 +6,13 @@ Only the emulators inside the launcher's own folder are touched, and only the se
 """
 from __future__ import annotations
 
+import json
 import re
 import struct
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
+import guns
 from guns import device_id
 
 
@@ -289,8 +291,100 @@ def write_flat(path: Path, values: dict):
     path.write_text("".join(f'{k} = "{v}"\n' for k, v in values.items()), encoding="utf-8")
 
 
+# -- PC ports with a setup of their own: {"setup": {"kind": "hotd3"}} in launcher.json
+
+def set_keys(path: Path, values: dict, sep: str = " = "):
+    """Like set_ini, for a settings file of "key = value" lines without sections (or the part before the first one)."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError:
+        text = ""
+    lines, todo = text.splitlines(), dict(values)
+    end = next((i for i, ln in enumerate(lines) if ln.strip().startswith("[")), len(lines))
+    top = []
+    for line in lines[:end]:
+        m = re.match(r"\s*([^=;#]+?)\s*=", line)
+        if m and m.group(1) in values:
+            if m.group(1) in todo:
+                top.append(f"{m.group(1)}{sep}{todo.pop(m.group(1))}")
+            continue
+        top.append(line)
+    new = "\n".join([*top, *(f"{k}{sep}{v}" for k, v in todo.items()), *lines[end:]]) + "\n"
+    if new != text:
+        path.write_text(new, encoding="utf-8")
+
+
+def flag(opts: dict, key: str) -> int:
+    return 1 if opts.get(key) else 0
+
+
+def hotd3(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    """One gun is the Windows cursor; two are told apart by their names."""
+    v = {"renderer": "opengl", "fullscreen": 1, "crosshair": "on" if opts.get("crosshair") else "off", "outputs": 1,
+         "cheat_offscreen_reload": 1, "check_updates": 0, "p1_aim": "mouse", "p1_start": "key:1,mouse:middle,pad:start",
+         "p1_change": "key:E,pad:x", "p1_reload": "mouse:right,pad:lefttrigger", "p1_coin": "key:5,pad:back",
+         "p2_aim": "pad", "p2_trigger": "pad:righttrigger,pad:rightshoulder", "p2_reload": "pad:lefttrigger,pad:leftshoulder",
+         "p2_start": "key:2,pad:start"}
+    paths = paths_of(players, mice)[:2]
+    if len(paths) == 2:
+        names = guns.mouse_names(mice)
+        v |= {"p1_aim": f"raw:{names[paths[0]]}", "p2_aim": f"raw:{names[paths[1]]}", "p2_trigger": "mouse:left",
+              "p2_reload": "mouse:right", "p2_start": "key:2,mouse:middle,pad:start"}
+    set_keys(exe_dir / "settings.ini", v)
+    return []
+
+
+def nicovc2(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    paths = [p.lower() for p in paths_of(players, mice)[:2]]
+    two = len(paths) == 2
+    set_keys(exe_dir / "settings.ini", {
+        "display_mode": "borderless", "second_mouse": 1, "edge_reload": 1, "gun_outputs": 1,
+        "crosshairs": flag(opts, "crosshair"), "gun_p1": paths[0] if two else "", "gun_p2": paths[1] if two else ""})
+    return []
+
+
+CRISIS_FIRST_MOUSE = 9  # the number its settings give "a mouse by itself": which one is told by its key
+
+
+def crisis_key(path: str) -> int:
+    """How Crisis Launcher remembers a gun: a hash (FNV-1a) of its device path."""
+    h = 2166136261
+    for c in path.encode("ascii", "replace"):
+        h = ((h ^ (c + 32 if 65 <= c <= 90 else c)) * 16777619) & 0xFFFFFFFF
+    return h % 99999989 + 1
+
+
+def crisis(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    paths = paths_of(players, mice)[:2]
+    v = {"window_mode": 1, "resolution": 1, "crosshair": flag(opts, "crosshair"), "trail": 0}
+    for i, seat in enumerate(("seat_one", "seat_two")):
+        v[seat] = CRISIS_FIRST_MOUSE + i if i < len(paths) else 0
+        v[seat + "_key"] = crisis_key(paths[i]) if i < len(paths) else 0
+    for seat in ("bind", "bind2"):  # trigger, the pedal (or A), then B to start
+        v |= {f"{seat}_trigger_1": 1, f"{seat}_action_1": 2, f"{seat}_action_2": 0x20, f"{seat}_start_1": 4}
+    v["bind_start_2"] = 0x31
+    set_keys(exe_dir / "games" / opts["game"] / "tc3_settings.ini", v)
+    return []
+
+
+def vnight(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    """Two guns: the game asks each player to pull the trigger once, to tell them apart."""
+    path = exe_dir / ".vpn3" / "profile" / "Vampire-Night-installningar.json"
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    new = {**old, "direct_fullscreen": True, "free_play": True, "cabinet_outputs": True, "start": -3,  # the B button
+           "player_mode": 2 if len(players) > 1 else 0, "crt": "off"}  # its own CRT looks bend the picture
+    if new != old:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(new, indent=2), encoding="utf-8")
+    return []
+
+
 SETUPS = {"mame": mame, "supermodel": supermodel, "flycast": flycast, "retroarch": retroarch,
-          "duckstation": duckstation, "pcsx2": pcsx2, "dolphin": dolphin}
+          "duckstation": duckstation, "pcsx2": pcsx2, "dolphin": dolphin,
+          "hotd3": hotd3, "nicovc2": nicovc2, "crisis": crisis, "vnight": vnight}
 
 
 def prepare(kind: str | None, exe_dir: Path, players: list, mice: list, opts: dict | None = None) -> list:

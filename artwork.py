@@ -11,12 +11,16 @@ for example "MAME/Cisco Heat". For each name, its title screen is tried first, t
 from __future__ import annotations
 
 import ctypes
+import io
+import json
 import os
 import subprocess
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import steam
 
 LIBRETRO = "https://raw.githubusercontent.com/libretro-thumbnails/{repo}/master/{kind}/{name}.png"
 KINDS = ("Named_Titles", "Named_Snaps", "Named_Boxarts")
@@ -58,14 +62,18 @@ def libretro_urls(names: list) -> list:
     return urls
 
 
-def _fetch(url: str) -> bytes | None:
+def _get(url: str) -> bytes | None:
     req = urllib.request.Request(url, headers={"User-Agent": "ArcadeGuns"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            data = r.read()
+            return r.read()
     except OSError:
         return None
-    return data if data.startswith(PNG) else None
+
+
+def _fetch(url: str) -> bytes | None:
+    data = _get(url)
+    return data if data and data.startswith(PNG) else None
 
 
 def download_libretro(art_dir: Path, game_id: str, names: list, fetch=_fetch) -> Path | None:
@@ -80,6 +88,20 @@ def download_libretro(art_dir: Path, game_id: str, names: list, fetch=_fetch) ->
             os.replace(tmp, out)
             return out
     return None
+
+
+def download_steam(art_dir: Path, game_id: str, appid: int, fetch=_get) -> Path | None:
+    """The banner of its Steam page, saved where the other downloaded pictures are."""
+    import pygame
+    try:
+        info = json.loads(fetch(steam.DETAILS.format(appid)) or b"{}")[str(appid)]["data"]
+        image = pygame.image.load(io.BytesIO(fetch(info["header_image"]) or b""), "header.jpg")
+    except (ValueError, KeyError, TypeError, pygame.error):
+        return None
+    out = art_dir / "libretro" / f"{game_id}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    pygame.image.save(image, str(out))
+    return out
 
 
 # ---------------------------------------------------------------------------
