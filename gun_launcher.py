@@ -487,10 +487,9 @@ def plan_launch(game: Game, emulators: dict) -> LaunchPlan:
     return LaunchPlan([str(exe_path), *args], cwd, None, game.url, fixups, optional=optional, needs=needs)
 
 
-def kill_tree(proc) -> None:
+def kill_tree(proc) -> bool | None:
     if isinstance(proc, steam.SteamRun):
-        proc.close()
-        return
+        return proc.close()
     if proc.poll() is not None:
         return
     if os.name == "nt":
@@ -577,6 +576,7 @@ class Pads:
 
     def __init__(self):
         self.by_iid: dict = {}
+        self.controllers = {}
 
     def open_all(self):
         for i in range(pygame.joystick.get_count()):
@@ -587,9 +587,18 @@ class Pads:
             js = pygame.joystick.Joystick(device_index)
         except pygame.error:
             return
-        self.by_iid.setdefault(js.get_instance_id(), js)
+        iid = js.get_instance_id()
+        self.by_iid.setdefault(iid, js)
+        try:
+            from pygame._sdl2 import controller
+            controller.init()
+            if iid not in self.controllers and controller.is_controller(device_index):
+                self.controllers[iid] = controller.Controller(device_index)
+        except (ImportError, pygame.error):
+            pass  # raw joystick fallback
 
     def remove(self, iid):
+        self.controllers.pop(iid, None)
         self.by_iid.pop(iid, None)
 
     def devices(self):
@@ -599,11 +608,26 @@ class Pads:
         guid = b.get("guid", "*")
         return [js for js in self.by_iid.values() if guid == "*" or js.get_guid() == guid]
 
-    def is_down(self, b: dict) -> bool:
+    def quit_down(self):
+        for iid, js in self.by_iid.items():
+            pad = self.controllers.get(iid)
+            if pad is not None:
+                if pad.get_button(pygame.CONTROLLER_BUTTON_BACK) and pad.get_button(pygame.CONTROLLER_BUTTON_START):
+                    return True
+            elif all(self.is_down(b, js) for b in PAD_QUIT):
+                return True
+        return False
+
+    def combo_down(self, bindings):
+        return any(all(self.is_down(b, js) for b in bindings) for js in self.devices())
+
+    def is_down(self, b: dict, device=None) -> bool:
         k, i = b["kind"], b.get("index", 0)
         if k not in ("button", "hat", "axis"):
             return False
         for js in self.matching(b):
+            if device is not None and device is not js:
+                continue
             if k == "axis":
                 if i < js.get_numaxes() and js.get_axis(i) * b["value"] > STICK:
                     return True
@@ -641,12 +665,12 @@ class InputMapper:
         return any(self.pads.is_down(b) for b in self.bindings.get(a, []))
 
     def combo_down(self) -> bool:
-        if self.pads.devices() and all(self.pads.is_down(b) for b in PAD_QUIT):
+        if self.pads.quit_down():
             return True
         combo = self.bindings.get("exit_combo") or []
         on_gun = [b for b in combo if b["kind"] in ("mouse", "key")]
         on_pad = [b for b in combo if b["kind"] not in ("mouse", "key")]
-        if not combo or not all(self.pads.is_down(b) for b in on_pad):
+        if not combo or (on_pad and not self.pads.combo_down(on_pad)):
             return False
         return not on_gun or self.guns.combo_down(on_gun)
 
@@ -1587,12 +1611,14 @@ class App:
             if self.input.combo_down():
                 self.combo_held += dt
                 if self.combo_held >= float(self.config.settings.get("exit_hold_seconds", 1.5)):
-                    kill_tree(self.proc)
+                    stopped = kill_tree(self.proc)
                     try:
                         self.proc.wait(timeout=5)
                     except subprocess.TimeoutExpired:
                         pass
                     self.game_ended(killed=True)
+                    if stopped is False:
+                        self.toast("Steam launch unconfirmed. Check the game in Steam.")
             else:
                 self.combo_held = 0.0
             return

@@ -41,7 +41,7 @@ controller works next to the guns in every emulator: D-pad, A, B, Start and Sele
 the game.
 
 In the launcher the controller moves through the menu with its D-pad or left stick (A selects, B goes back, LB and RB
-change the tab), and holding **View + Menu** (Back + Start) quits a running game, like the gun's quit buttons.
+change the tab), and holding **View + Menu** on one controller (Back + Start) quits a running game, like the gun's quit buttons.
 
 Close the GUN4IR GUI first: only one program can use the gun's serial port.
 
@@ -62,7 +62,8 @@ A game with a PC port keeps its emulator as the version that starts; **Menu > Ve
 
 The **Steam** tab holds light-gun games sold on Steam. One that isn't on this PC opens its Steam page when you shoot
 it; one Steam has installed starts through Steam, and the launcher comes back when the game closes. Nothing is bought,
-installed or changed in Steam. **Menu > Download pictures** fetches their banners.
+installed or changed in Steam. Close an existing game before starting it here. The quit combo only stops
+programs Steam tracked for this launch inside the game folder. If tracking is unavailable, quit the game in Steam. **Menu > Download pictures** fetches their banners.
 
 ## The folder
 

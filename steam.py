@@ -48,7 +48,7 @@ def game_dir(appid: int, steam: Path | None) -> Path | None:
         if name and flags and int(flags.group(1)) & 4:  # 4: fully installed
             d = lib / "steamapps" / "common" / name.group(1)
             if d.is_dir():
-                return d
+                return d.resolve()
     return None
 
 
@@ -72,6 +72,27 @@ def running_in(folder: Path) -> list:
     return out
 
 
+def _stop_game(pid, folder, since):
+    """Check identity and stop via the same handle, even if Windows reuses a PID."""
+    k = ctypes.windll.kernel32
+    k.OpenProcess.restype = ctypes.c_void_p
+    h = ctypes.c_void_p(k.OpenProcess(0x1001, False, pid))  # query limited information + terminate
+    if not h:
+        return False
+    try:
+        path, n = ctypes.create_unicode_buffer(32768), ctypes.c_ulong(32768)
+        times = [ctypes.c_ulonglong() for _ in range(4)]
+        if not k.GetProcessTimes(h, *(ctypes.byref(t) for t in times)):
+            return False
+        if times[0].value < since or not k.QueryFullProcessImageNameW(h, 0, path, ctypes.byref(n)):
+            return False
+        if not Path(path.value).is_relative_to(folder):
+            return False
+        return bool(k.TerminateProcess(h, 1))
+    finally:
+        k.CloseHandle(h)
+
+
 class SteamRun:
     """A game Steam starts, looking like the subprocess.Popen the launcher keeps for every other game."""
 
@@ -82,6 +103,17 @@ class SteamRun:
         self.folder, self.running, self.now = folder, running, now
         self.started = self.looked = self.last = now()
         self.pid, self.returncode = 0, None
+        if running(folder):
+            raise OSError("A program in this Steam game folder is already running")
+        self.log = steam / "logs" / "gameprocess_log.txt"
+        try:
+            self.offset = self.log.stat().st_size
+        except FileNotFoundError:
+            self.offset = 0
+        except OSError:
+            self.offset = None
+        self.appid = int(appid)
+        self.since = time.time_ns() // 100 + 116444736000000000  # Windows FILETIME
         popen([str(steam / "steam.exe"), "-applaunch", str(appid)], cwd=str(steam))
 
     def poll(self) -> int | None:
@@ -98,8 +130,34 @@ class SteamRun:
     def wait(self, timeout=None):
         return self.returncode
 
+    def _tracked(self):
+        """Only Steam's own new records for this app can authorize a stop."""
+        if self.offset is None:
+            return set()
+        pids = set()
+        try:
+            with self.log.open("rb") as f:
+                f.seek(self.offset)
+                for raw in f:
+                    line = raw.decode("utf-8", "replace")
+                    if f"Remove {self.appid} from running list" in line:
+                        return set()  # a later launch belongs to someone else
+                    m = re.search(rf"\bAppID {self.appid} (adding|no longer tracking) PID (\d+)\b", line)
+                    if m:
+                        pid = int(m[2])
+                        if m[1] == "adding":
+                            pids.add(pid)
+                        else:
+                            pids.discard(pid)
+        except OSError:
+            return set()
+        return pids
+
     def close(self):
-        for pid in self.running(self.folder):
-            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True,
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if self.returncode is not None:
+            return True
+        tracked = self._tracked()
+        live = self.running(self.folder)
+        stopped = [_stop_game(pid, self.folder, self.since) for pid in live if pid in tracked]
         self.returncode = 0
+        return bool(stopped) and all(stopped)

@@ -118,6 +118,27 @@ class PadTests(unittest.TestCase):
         self.pad.axes[1] = 0.3  # not far enough
         self.assertEqual(self.m.poll(0.016), [])
 
+    def test_two_pads_cannot_share_exit(self):
+        other = FakePad()
+        self.m.pads.by_iid[1] = other
+        self.pad.buttons, other.buttons = {6}, {7}
+        self.assertFalse(self.m.combo_down())
+        self.m.bindings["exit_combo"] = [gl._button(2), gl._button(3)]
+        self.pad.buttons, other.buttons = {2}, {3}
+        self.assertFalse(self.m.combo_down())
+        other.buttons.add(2)
+        self.assertTrue(self.m.combo_down())
+
+    def test_mapped_pad_uses_sdl_back_start(self):
+        pad = FakePad()
+        self.m.pads.controllers[0] = pad
+        self.pad.buttons = {6, 7}
+        self.assertFalse(self.m.combo_down())
+        pad.buttons = {pygame.CONTROLLER_BUTTON_BACK, pygame.CONTROLLER_BUTTON_START}
+        self.assertTrue(self.m.combo_down())
+        self.m.pads.remove(0)
+        self.assertFalse(self.m.combo_down())
+
     def test_view_and_menu_quit(self):
         self.pad.buttons = {6}
         self.assertFalse(self.m.combo_down())
@@ -695,6 +716,39 @@ class SteamTests(unittest.TestCase):
             plan = gl.plan_launch(game(steam=6), {})
         self.assertFalse(plan.ready)
         self.assertEqual(plan.url, "https://store.steampowered.com/app/6/")
+
+    def test_existing_game_is_left_alone(self):
+        start = mock.Mock()
+        with self.assertRaises(OSError):
+            steam.SteamRun(5, self.folder, self.steam, lambda d: [7], popen=start)
+        start.assert_not_called()
+
+    def test_steam_quit_requires_current_app_and_live_process(self):
+        log = self.steam / "logs" / "gameprocess_log.txt"
+        log.parent.mkdir()
+        log.write_text("AppID 5 adding PID 1\n")
+        live = []
+        run = steam.SteamRun(5, self.folder, self.steam, lambda d: live, popen=mock.Mock())
+        live.extend([1, 2, 3, 4, 6])
+        with log.open("a") as f:
+            f.write("AppID 50 adding PID 2\nAppID 5 adding PID 3\nAppID 5 no longer tracking PID 3\n"
+                    "AppID 5 adding PID 4 as a tracked process\nAppID 5 adding PID 7\n")
+        with mock.patch.object(steam, "_stop_game", return_value=True) as stop:
+            self.assertTrue(run.close())
+            run.close()
+            stop.assert_called_once_with(4, self.folder, run.since)
+
+    def test_steam_quit_without_evidence_leaves_processes_alone(self):
+        for log in ("", "AppID 5 adding PID 8\nRemove 5 from running list\nAppID 5 adding PID 8\n"):
+            live = []
+            run = steam.SteamRun(5, self.folder, self.steam, lambda d: live, popen=mock.Mock())
+            live.append(8)
+            if log:
+                run.log.parent.mkdir()
+                run.log.write_text(log)
+            with mock.patch.object(steam, "_stop_game") as stop:
+                self.assertFalse(run.close())
+                stop.assert_not_called()
 
     def test_runs_until_nothing_of_it_is_left(self):
         t, pids, cmds = [0.0], [], []
