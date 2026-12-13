@@ -515,15 +515,23 @@ def _button(i):
     return {"kind": "button", "guid": "*", "index": i}
 
 
+def _stick(i, sign):
+    return {"kind": "axis", "guid": "*", "index": i, "value": sign}
+
+
 def _mouse(i, device="*"):
     return {"kind": "mouse", "device": device, "index": i}
 
 
 # A gun in gamepad mode, a pad or a stick can drive the menu too.
-DEFAULTS = {"left": [_hat(-1, 0)], "right": [_hat(1, 0)], "up": [_hat(0, 1)], "down": [_hat(0, -1)],
+DEFAULTS = {"left": [_hat(-1, 0), _stick(0, -1)], "right": [_hat(1, 0), _stick(0, 1)], "up": [_hat(0, 1), _stick(1, -1)],
+            "down": [_hat(0, -1), _stick(1, 1)],
             "prev_tab": [_button(4)], "next_tab": [_button(5)], "select": [_button(0)], "back": [_button(1)]}
 # A + B on the gun: right click + middle click. No game here needs both held for 1.5 seconds.
 DEFAULT_COMBO = [_mouse(1), _mouse(2)]
+# Any controller quits a game too: View + Menu (Back + Start), held as long as the gun's combo.
+PAD_QUIT = [_button(6), _button(7)]
+STICK = 0.6  # how far a stick goes before it counts as a press
 
 
 def effective_bindings(saved: dict) -> dict:
@@ -559,6 +567,8 @@ def describe(b: dict | None) -> str:
         return KEY_NAMES.get(vk, chr(vk) if 0x30 <= vk <= 0x5A else f"key {vk}")
     if k == "button":
         return f"Pad button {b['index'] + 1}"
+    if k == "axis":
+        return "Left stick" if b["index"] < 2 else "Right stick"
     return "D-pad" if k == "hat" else "?"
 
 
@@ -591,10 +601,13 @@ class Pads:
 
     def is_down(self, b: dict) -> bool:
         k, i = b["kind"], b.get("index", 0)
-        if k not in ("button", "hat"):
+        if k not in ("button", "hat", "axis"):
             return False
         for js in self.matching(b):
-            if k == "button":
+            if k == "axis":
+                if i < js.get_numaxes() and js.get_axis(i) * b["value"] > STICK:
+                    return True
+            elif k == "button":
                 if i < js.get_numbuttons() and js.get_button(i):
                     return True
             elif i < js.get_numhats():
@@ -628,6 +641,8 @@ class InputMapper:
         return any(self.pads.is_down(b) for b in self.bindings.get(a, []))
 
     def combo_down(self) -> bool:
+        if self.pads.devices() and all(self.pads.is_down(b) for b in PAD_QUIT):
+            return True
         combo = self.bindings.get("exit_combo") or []
         on_gun = [b for b in combo if b["kind"] in ("mouse", "key")]
         on_pad = [b for b in combo if b["kind"] not in ("mouse", "key")]
@@ -2470,7 +2485,7 @@ class App:
         g = self.running_game
         blit_center(self.screen, text(f"Playing {g.title if g else ''}", 40, TEXT, True), W // 2, 280)
         combo = " + ".join(describe(x) for x in self.input.bindings["exit_combo"])
-        blit_center(self.screen, text(f"Hold {combo} to quit the game, or quit it as usual", 24, DIM), W // 2, 340)
+        blit_center(self.screen, text(f"Hold {combo} (or a controller's View + Menu) to quit the game, or quit it as usual", 24, DIM), W // 2, 340)
         if self.combo_held > 0:
             t = self.combo_held / float(self.config.settings.get("exit_hold_seconds", 1.5))
             pygame.draw.rect(self.screen, AMBER, (W // 2 - 200, 390, int(400 * min(1, t)), 8), border_radius=4)

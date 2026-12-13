@@ -91,6 +91,40 @@ class GunStateTests(unittest.TestCase):
         self.assertEqual(guns.choose_players([], [DESK]), [])
 
 
+class FakePad:
+    def __init__(self):
+        self.buttons, self.axes, self.hat = set(), [0.0] * 6, (0, 0)
+
+    def get_guid(self): return "pad"
+    def get_numbuttons(self): return 16
+    def get_numaxes(self): return 6
+    def get_numhats(self): return 1
+    def get_button(self, i): return i in self.buttons
+    def get_axis(self, i): return self.axes[i]
+    def get_hat(self, i): return self.hat
+
+
+class PadTests(unittest.TestCase):
+    """A controller beside the gun: its stick moves through the menu, View + Menu quits a game."""
+
+    def setUp(self):
+        self.pad, pads = FakePad(), gl.Pads()
+        pads.by_iid[0] = self.pad
+        self.m = gl.InputMapper(pads, gl.effective_bindings({}), guns.GunState())
+
+    def test_the_stick_moves_like_the_d_pad(self):
+        self.pad.axes[1] = -0.9  # up
+        self.assertEqual(self.m.poll(0.016), ["up"])
+        self.pad.axes[1] = 0.3  # not far enough
+        self.assertEqual(self.m.poll(0.016), [])
+
+    def test_view_and_menu_quit(self):
+        self.pad.buttons = {6}
+        self.assertFalse(self.m.combo_down())
+        self.pad.buttons = {6, 7}
+        self.assertTrue(self.m.combo_down())
+
+
 class GunKeysTests(unittest.TestCase):
     """The coin key a gun's button presses, in games that take coins from the keyboard only."""
 
@@ -302,6 +336,15 @@ class EmulatorSetupTests(unittest.TestCase):
         self.run_setup("vnight", (P1,))
         got = json.loads((self.d / ".vpn3" / "profile" / "Vampire-Night-installningar.json").read_text("utf-8"))
         self.assertEqual((got["player_mode"], got["direct_fullscreen"], got["free_play"]), (0, True, True))
+
+    def test_house_of_the_dead_ports_keep_their_crt_flat(self):
+        (self.d / "bin").mkdir()
+        emusetup.prepare("rewrithe", self.d / "bin", [P1], MICE, {"crt": True})
+        got = self.ini("settings/launcher.ini")
+        self.assertEqual((got["", "crt"], got["", "crt.curve"], got["", "updatecheck"]), ("arcade", "0", "0"))
+        self.run_setup("hotd2re", crt=False)
+        got = self.ini("hotd2re_settings.ini")
+        self.assertEqual((got["", "crt"], got["", "crt_curvature"], got["", "fullscreen"]), ("0", "0", "1"))
 
     def test_set_keys_without_sections(self):
         f = self.d / "rda.ini"

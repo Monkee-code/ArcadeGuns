@@ -311,6 +311,7 @@ def set_keys(path: Path, values: dict, sep: str = " = "):
         top.append(line)
     new = "\n".join([*top, *(f"{k}{sep}{v}" for k, v in todo.items()), *lines[end:]]) + "\n"
     if new != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new, encoding="utf-8")
 
 
@@ -382,9 +383,26 @@ def vnight(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
     return []
 
 
+def rewrithe(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    """The House of the Dead: ReWrithe (bin/hotd.exe): its settings are in the package's settings folder. Each gun is a
+    mouse of its own; shooting off the screen reloads. Its own CRT looks, kept flat."""
+    set_keys(exe_dir.parent / "settings" / "launcher.ini", {
+        "fullscreen": 1, "updatecheck": 0, "edgereload": 1, "p1input": 0, "p2input": 0,
+        "crt": "arcade" if opts.get("crt") else "off", "crt.curve": 0}, sep="=")
+    return []
+
+
+def hotd2re(exe_dir: Path, players: list, mice: list, opts: dict) -> list:
+    """The House of the Dead 2 (hotd2-re): its own CRT looks, kept flat. A second gun is set in its Light Guns menu."""
+    set_keys(exe_dir / "hotd2re_settings.ini", {"fullscreen": 1, "input": "mouse", "crt": flag(opts, "crt"),
+                                                 "crt_curvature": 0}, sep="=")
+    return []
+
+
 SETUPS = {"mame": mame, "supermodel": supermodel, "flycast": flycast, "retroarch": retroarch,
           "duckstation": duckstation, "pcsx2": pcsx2, "dolphin": dolphin,
-          "hotd3": hotd3, "nicovc2": nicovc2, "crisis": crisis, "vnight": vnight}
+          "hotd3": hotd3, "nicovc2": nicovc2, "crisis": crisis, "vnight": vnight,
+          "rewrithe": rewrithe, "hotd2re": hotd2re}
 
 
 def prepare(kind: str | None, exe_dir: Path, players: list, mice: list, opts: dict | None = None) -> list:

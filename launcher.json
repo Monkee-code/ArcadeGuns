@@ -679,6 +679,29 @@
      ],
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen, or A. B: start"
+    },
+    {
+     "id": "rewrithe",
+     "label": "PC port (ReWrithe)",
+     "exe": "PC/ReWrithe/bin/hotd.exe",
+     "args": [],
+     "url": "https://github.com/TawhidI-602/The-House-of-the-Dead-ReWrithe",
+     "recoil": "trigger",
+     "players": 2,
+     "setup": {
+      "kind": "rewrithe"
+     },
+     "crt": {
+      "lines": 240
+     },
+     "keys": {
+      "B": [
+       "1",
+       "2"
+      ]
+     },
+     "controls": "Reload: shoot off-screen. B: start",
+     "note": "Chapters 1 to 4 and the ending so far: the parts it hasn't ported yet are skipped."
     }
    ],
    "version_label": "Arcade"
@@ -702,6 +725,27 @@
      ],
      "recoil": "trigger",
      "controls": "Reload: shoot off-screen. B: start"
+    },
+    {
+     "id": "hotd2re",
+     "label": "PC port (hotd2-re)",
+     "exe": "PC/HOTD2RE/hotd2re/hotd2.exe",
+     "args": [
+      "--no-update-check"
+     ],
+     "url": "https://github.com/GitFist/hotd2-re",
+     "recoil": "trigger",
+     "players": 2,
+     "setup": {
+      "kind": "hotd2re"
+     },
+     "crt": {
+      "lines": 480
+     },
+     "keys": {
+      "B": "Enter"
+     },
+     "controls": "Reload: shoot off-screen. B: start. Second gun: set it once in Options, Devices, Light Guns"
     }
    ],
    "version_label": "Arcade"
@@ -2254,6 +2298,19 @@
    "note": "Not out yet. Supports every gun that works as a mouse, with recoil."
   },
   {
+   "id": "steam-2587170",
+   "title": "Railbreak",
+   "year": 2023,
+   "system": "steam",
+   "steam": 2587170,
+   "recoil": "trigger",
+   "players": 2,
+   "multiplayer": {
+    "local": "co-op on one screen"
+   },
+   "note": "Made for light guns (its page names the Sinden): a gun that works as a mouse aims too. Two players: co-op."
+  },
+  {
    "id": "steam-4685520",
    "title": "Railbreak DX",
    "year": 2026,
@@ -2264,7 +2321,7 @@
    "multiplayer": {
     "local": "co-op on one screen"
    },
-   "note": "Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
+   "note": "The expanded Railbreak. Its Steam page doesn't say it supports light guns: a gun that works as a mouse should aim, but check first."
   },
   {
    "id": "steam-1494100",

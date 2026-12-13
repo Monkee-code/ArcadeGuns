@@ -40,6 +40,9 @@ Guns often have no D-pad or Start button, and some games ask a yes/no question o
 controller works next to the guns in every emulator: D-pad, A, B, Start and Select (Back). Switch it on before starting
 the game.
 
+In the launcher the controller moves through the menu with its D-pad or left stick (A selects, B goes back, LB and RB
+change the tab), and holding **View + Menu** (Back + Start) quits a running game, like the gun's quit buttons.
+
 Close the GUN4IR GUI first: only one program can use the gun's serial port.
 
 ## One or two guns
