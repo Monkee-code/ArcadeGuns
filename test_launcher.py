@@ -735,7 +735,7 @@ class VersionTests(unittest.TestCase):
                 at = f"{g.id} {vid}"
                 self.assertTrue(label, at)
                 self.assertIn(e.recoil, gl.RECOIL_LABELS, at)
-                self.assertTrue(e.exe or e.url or e.emulator in cfg.emulators, at)
+                self.assertTrue(e.exe or e.url or e.steam or e.emulator in cfg.emulators, at)
                 self.assertTrue(not e.source or e.source in sources, at)
                 modes = gl.gun_modes(e, cfg.emulators)
                 self.assertEqual(len(gunlink.mode_commands(modes)), len(modes), at)
